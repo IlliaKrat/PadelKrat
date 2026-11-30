@@ -430,7 +430,7 @@ function fit(){S.z=1;render()}
 function renderGrid(){
   var dates=[],n=S.view==="week"?7:1,start=S.view==="week"?mon(S.date):S.date,i;
   for(i=0;i<n;i++)dates.push(addD(start,i));
-  var mainEl=document.getElementById("main"),availH=Math.max(260,mainEl.clientHeight-46);
+  var mainEl=document.getElementById("main"),availH=Math.max(260,mainEl.clientHeight-52);
   var H=Math.max(8,Math.round(availH/SLOTS*S.z*10)/10);
   var sc=h("div",{class:"scroller",style:"--h:"+H+"px;--n:"+n});
   var wk=h("div",{class:"wk"});
