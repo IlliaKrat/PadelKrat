@@ -719,7 +719,7 @@ function openEvent(e0,isNew,extra){
     if(n.status==="mover"){var from=mvM?mvM[1]:(!isNew&&(e0.date!==n.date||e0.start!==n.start||e0.dur!==n.dur)?e0.date.slice(8)+"/"+e0.date.slice(5,7)+" "+tm(e0.start)+"–"+tm(e0.start+e0.dur):"");if(from)n.notes=[n.notes,"[desde "+from+"]"].filter(Boolean).join(" ")}
     if((n.type==="clase"||n.type==="pista")&&n.place!=="one")n.court="";
     if(["clase","reserva","pista"].indexOf(n.type)<0){n.place="";n.court="";n.status="confirmada"}
-    if(n.type==="pista"){n.place="one";n.label=""}
+    if(n.type==="pista"){n.place="one";n.label="";if(n.status==="aceptada"||n.status==="mover")n.status="confirmada"}
     var reps=isNew?+repS.value:0;
     saveEvent(n,isNew?null:e0.id).catch(function(){});
     if(reps>1){var list=[];for(var k=1;k<reps;k++){var c=Object.assign({},n,{date:ymd(addD(pd(n.date),7*k))});delete c.id;list.push(c)}saveMany(list).catch(function(){})}
