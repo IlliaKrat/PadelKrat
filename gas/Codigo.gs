@@ -441,8 +441,31 @@ function sincronizarPistas_() {
       if (e.date < today) return;
       // 1) anulaciones y cambios de horario
       if (e.loc && R.canc[e.loc]) {
-        if (e.type === 'pista') { del.push(e._row); msgs.push('Court cancelled (no lesson): ' + desc_(e)); }
-        else if (e.type === 'clase' && e.status !== 'cancelar') {
+        if (e.type === 'pista') { del.push(e._row); msgs.push('Court cancelled (no lesson): ' + desc_(e)); return; }
+        // ¿otra reserva activa cubre esta clase? (p. ej. se amplió otra reserva y se anuló esta) -> pasa a esa pista
+        var cov = null;
+        Object.keys(R.act).forEach(function (k) {
+          var r = R.act[k];
+          if (r.date === e.date && r.start <= e.start && e.start + e.dur <= r.end && (!cov || r.end - r.start < cov.end - cov.start)) cov = r;
+        });
+        if (cov && e.status !== 'cancelar') {
+          sh.getRange(e._row, 7).setValue(cov.court);
+          sh.getRange(e._row, 12).setValue(cov.loc);
+          if (e.status === 'mover' || e.status === 'aceptada') {
+            sh.getRange(e._row, 9).setValue('confirmada');
+            sh.getRange(e._row, 10).setValue(String(e.notes || '').replace(/\s*\[desde [^\]]*\]$/, ''));
+            if (e.rq) setReqStatus_(e.rq, 'confirmada');
+          }
+          msgs.push('Court changed: ' + desc_(e) + ' · court ' + (e.court || '?') + ' → ' + cov.court);
+          return;
+        }
+        if (e.status === 'mover') {
+          // se anuló la reserva vieja para mover la clase: queda esperando la nueva reserva
+          sh.getRange(e._row, 7).setValue('');
+          sh.getRange(e._row, 12).setValue('');
+          return;
+        }
+        if (e.type === 'clase' && e.status !== 'cancelar') {
           // clase confirmada y la pista se ha anulado -> la clase se cancela (el alumno la ve como «Cancelada»)
           del.push(e._row);
           if (e.rq) setReqStatus_(e.rq, 'cancelada');
@@ -502,10 +525,11 @@ function sincronizarPistas_() {
       if (!isEnt || !e.court) sh.getRange(e._row, 7).setValue(hit.court);
       sh.getRange(e._row, 12).setValue(hit.loc);
       if (isEnt) return;
-      if (e.status === 'aceptada') {
+      if (e.status === 'aceptada' || e.status === 'mover') {
         sh.getRange(e._row, 9).setValue('confirmada');
+        if (e.status === 'mover') sh.getRange(e._row, 10).setValue(String(e.notes || '').replace(/\s*\[desde [^\]]*\]$/, ''));
         if (e.rq) setReqStatus_(e.rq, 'confirmada');
-        msgs.push('Court confirmed: ' + desc_(e) + ' · court ' + hit.court);
+        msgs.push((e.status === 'mover' ? 'Court moved: ' : 'Court confirmed: ') + desc_(e) + ' · court ' + hit.court);
       }
     });
 

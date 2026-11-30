@@ -751,21 +751,28 @@ function reload(){
   });
 }
 function bg(p){S.pw=(S.pw||0)+1;return p.then(function(r){S.pw--;return r},function(er){S.pw--;toast(errMsg(er));reload();throw er})}
+var PEND={}; // id temporal -> promesa con el id real (para no duplicar si se edita antes de que el servidor conteste)
 function saveEvent(e,id){
   var rid=id||e.id||"";
+  if(/^tmp/.test(rid)&&PEND[rid])return PEND[rid].then(function(nid){return saveEvent(Object.assign({},e,{id:nid}),nid)});
   var data={id:rid,date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||"",rq:e.rq||""};
   var loc=Object.assign({},data,{id:rid||"tmp"+uid()}),i=-1;
   S.events.forEach(function(x,k){if(x.id===loc.id)i=k});
   if(i>=0)S.events[i]=Object.assign({},S.events[i],loc);else S.events.push(loc);
   render();
-  return bg(api("ownerSave",S.pin,data)).then(function(nid){if(!rid)S.events.forEach(function(x){if(x.id===loc.id)x.id=nid});if(data.type!=="pista"&&S.events.some(function(x){return x.type==="pista"&&x.date===data.date}))return reload()});
+  var pr=bg(api("ownerSave",S.pin,data));
+  if(!rid){PEND[loc.id]=pr;pr.then(function(){setTimeout(function(){delete PEND[loc.id]},60000)},function(){delete PEND[loc.id]})}
+  return pr.then(function(nid){if(!rid)S.events.forEach(function(x){if(x.id===loc.id)x.id=nid});if(data.type!=="pista"&&S.events.some(function(x){return x.type==="pista"&&x.date===data.date}))return reload()});
 }
 function saveMany(list){
   var tmp=list.map(function(e){return Object.assign({},e,{id:"tmp"+uid(),label:e.label||"",court:e.court||"",notes:e.notes||"",rq:""})});
   tmp.forEach(function(x){S.events.push(x)});render();
-  return bg(api("ownerSaveMany",S.pin,list.map(function(e){return {date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||""}}))).then(function(){return reload()});
+  var pr=bg(api("ownerSaveMany",S.pin,list.map(function(e){return {date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||""}})));
+  tmp.forEach(function(x,i){PEND[x.id]=pr.then(function(ids){var nid=(ids||[])[i];S.events.forEach(function(y){if(y.id===x.id)y.id=nid});return nid})});
+  return pr.then(function(){return reload()});
 }
 function delEvent(e){
+  if(/^tmp/.test(e.id||"")&&PEND[e.id]){S.events=S.events.filter(function(x){return x.id!==e.id});render();return PEND[e.id].then(function(nid){return delEvent(Object.assign({},e,{id:nid}))})}
   S.events=S.events.filter(function(x){return x.id!==e.id});render();
   return bg(api("ownerDelete",S.pin,e.id));
 }
