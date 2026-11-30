@@ -178,6 +178,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 details.pr summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px}
 .hd .xl{display:block;font-size:8px;line-height:1.2;font-weight:600;letter-spacing:.02em;color:var(--xiri);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col.xd{background:color-mix(in srgb,var(--xiri) 7%,transparent)}.mc.xd{box-shadow:inset 0 3px 0 var(--xiri)}
+.rsv{position:absolute;left:0;width:5px;background:#ffd966;border-radius:0 3px 3px 0;z-index:3;pointer-events:none}.col.hasrsv .ev,.col.hasrsv .free{left:7px}
 </style>
 </head><body>
 
@@ -492,6 +493,8 @@ function dayCol(d,H){
     col.appendChild(h("div",{class:"ev "+boxClass(x),style:"top:"+top+"px;height:"+(ht-1)+"px",role:"button",tabindex:"0",
       onclick:function(ev){ev.stopPropagation();onEvent(x)}},boxText(x,ht-1)));
   });
+  if(S.owner){var rs=Object.keys(S.resv||{}).map(function(k){return S.resv[k]}).filter(function(r){return r.date===ds});
+    if(rs.length){col.classList.add("hasrsv");rs.forEach(function(r){col.appendChild(h("div",{class:"rsv",title:T("Court")+" "+r.court+" · "+rng(r.start,r.end),style:"top:"+((r.start-DAY0)/30*H)+"px;height:"+((r.end-r.start)/30*H-1)+"px"}))})}}
   if(ds===today){var n=nowMin();if(n>=DAY0&&n<=DAY1)col.appendChild(h("div",{class:"nowline",style:"top:"+((n-DAY0)/30*H)+"px"}))}
   return col;
 }
@@ -617,6 +620,7 @@ function overlaps(){
   return out.sort(function(p,q){return (p[0].date+tm(p[0].start))<(q[0].date+tm(q[0].start))?-1:1});
 }
 var syncing=false;
+function syncQuiet(){if(!S.owner||syncing)return;syncing=true;api("ownerSync",S.pin).then(function(){syncing=false;return reload()}).catch(function(){syncing=false})}
 function syncNow(manual){
   if(!S.owner||syncing)return;
   if(!manual){var last=+lsGet("agenda-sync","0");if(Date.now()-last<180000)return}
@@ -762,7 +766,7 @@ function saveEvent(e,id){
   render();
   var pr=bg(api("ownerSave",S.pin,data));
   if(!rid){PEND[loc.id]=pr;pr.then(function(){setTimeout(function(){delete PEND[loc.id]},60000)},function(){delete PEND[loc.id]})}
-  return pr.then(function(nid){if(!rid)S.events.forEach(function(x){if(x.id===loc.id)x.id=nid});if(data.type!=="pista"&&S.events.some(function(x){return x.type==="pista"&&x.date===data.date}))return reload()});
+  return pr.then(function(nid){if(data.type==="clase"&&data.place==="one")setTimeout(syncQuiet,300);if(!rid)S.events.forEach(function(x){if(x.id===loc.id)x.id=nid});if(data.type!=="pista"&&S.events.some(function(x){return x.type==="pista"&&x.date===data.date}))return reload()});
 }
 function saveMany(list){
   var tmp=list.map(function(e){return Object.assign({},e,{id:"tmp"+uid(),label:e.label||"",court:e.court||"",notes:e.notes||"",rq:""})});

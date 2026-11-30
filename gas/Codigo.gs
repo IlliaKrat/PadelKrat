@@ -208,7 +208,7 @@ function ownerSave(pin, e) {
       if (pe) {
         splitPista_(pe, start, start + dur);
         loc = pe.loc;
-        if (!e.court) e.court = pe.court;
+        e.court = pe.court; // la clase usa la pista de la reserva donde cae
         if (e.type !== 'entreno') { e.place = 'one'; if (e.status !== 'cancelar') e.status = 'confirmada'; }
       }
     }
@@ -500,6 +500,28 @@ function sincronizarPistas_() {
             sh.getRange(e._row, 7).setValue(r1.court);
             msgs.push('Court changed: ' + desc_(e) + ' · court ' + (e.court || '?') + ' → ' + r1.court);
           }
+        } else {
+          // la clase ya no está dentro de su reserva: ¿cae dentro de otra reserva? -> pasa a esa pista
+          var oth = null;
+          Object.keys(R.act).forEach(function (k) {
+            var r = R.act[k];
+            if (k !== e.loc && r.date === e.date && r.start <= e.start && e.start + e.dur <= r.end && (!oth || r.end - r.start < oth.end - oth.start)) oth = r;
+          });
+          if (oth) {
+            had[e.loc] = false; // la reserva vieja queda libre y se vuelve a pintar como pista sin clase
+            sh.getRange(e._row, 7).setValue(oth.court);
+            sh.getRange(e._row, 12).setValue(oth.loc);
+            if (e.status === 'mover' || e.status === 'aceptada') {
+              sh.getRange(e._row, 9).setValue('confirmada');
+              sh.getRange(e._row, 10).setValue(String(e.notes || '').replace(/\s*\[desde [^\]]*\]$/, ''));
+              if (e.rq) setReqStatus_(e.rq, 'confirmada');
+            }
+            if (String(e.court) !== String(oth.court)) msgs.push('Lesson moved to court ' + oth.court + ': ' + desc_(e));
+            return;
+          }
+        }
+        if (r1.date === e.date && r1.start <= e.start && e.start + e.dur <= r1.end) {
+          // (ya tratado arriba)
         } else if (e.status === 'mover') {
           // aún esperando el correo del cambio en Matchpoint: no tocar
         } else if (e.type !== 'entreno') {
