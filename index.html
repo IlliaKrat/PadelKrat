@@ -465,9 +465,10 @@ function renderGrid(){
     var dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(e.shiftKey?e.deltaY:0);
     if(!dx)return;
     e.preventDefault();
-    if(Date.now()-(window.__wheelNav||0)<700)return;
+    // tras cambiar de semana, ignorar el resto del gesto (incluida la inercia) hasta 300 ms sin eventos
+    if(window.__wLock){clearTimeout(window.__wLock);window.__wLock=setTimeout(function(){window.__wLock=0},300);return}
     window.__wa=(window.__wa||0)+dx;clearTimeout(window.__wt);window.__wt=setTimeout(function(){window.__wa=0},250);
-    if(Math.abs(window.__wa)>60){var n=window.__wa>0?1:-1;window.__wa=0;window.__wheelNav=Date.now();S.anim=n>0?"l":"r";nav(n)}
+    if(Math.abs(window.__wa)>60){var n=window.__wa>0?1:-1;window.__wa=0;window.__wLock=setTimeout(function(){window.__wLock=0},300);S.anim=n>0?"l":"r";nav(n)}
   },{passive:false});
   // ordenador: arrastrar con el ratón a izquierda/derecha
   var md=null;
