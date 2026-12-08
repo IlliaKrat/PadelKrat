@@ -765,10 +765,13 @@ function api(fn){var args=[].slice.call(arguments,1);
 function errMsg(e){return T(String((e&&e.message)||e).replace(/^Error:\s*/,""))}
 function myIds(){try{return JSON.parse(lsGet("agenda-mine","[]"))}catch(e){return []}}
 function reload(){
-  if(S.pw>0)return Promise.resolve();
+  // mientras hay cambios guardándose no se recarga (se pintaría el estado viejo); se recarga al terminar
+  if(S.pw>0){S.needR=true;return Promise.resolve()}
+  var v0=S.wv||0;
   var sc=document.querySelector(".scroller"),top=sc?sc.scrollTop:0;
   var p=S.owner?api("getOwnerData",S.pin):api("getData");
   return p.then(function(d){
+    if(S.pw>0||(S.wv||0)!==v0){S.needR=true;if(!S.pw)setTimeout(reload,50);return} // llegó tarde: hubo un cambio mientras tanto
     S.mailErr=d.mailErr||"";S.events=d.events||[];S.xdays=d.xdays||[];S.resv=d.resv||{};
     if(!S.owner&&(myIds().length||myName()))api("myRequests",myIds(),myName()).then(function(it){setMine(it)}).catch(function(){});var m={};(d.reqs||[]).forEach(function(r){m[r.id]={name:r.name||"",items:[r]}});S.reqs=m;S.loaded=true;S.fail=false;render();
     var s2=document.querySelector(".scroller");if(s2)s2.scrollTop=top;
@@ -777,13 +780,26 @@ function reload(){
     S.loaded=true;S.fail=true;render();
   });
 }
-function bg(p){S.pw=(S.pw||0)+1;return p.then(function(r){S.pw--;return r},function(er){S.pw--;toast(errMsg(er));reload();throw er})}
+function bgDone(){S.pw--;if(S.pw<=0){S.pw=0;if(S.needR){S.needR=false;setTimeout(reload,50)}}}
+function bg(p){S.pw=(S.pw||0)+1;S.wv=(S.wv||0)+1;return p.then(function(r){bgDone();return r},function(er){bgDone();toast(errMsg(er));reload();throw er})}
 var PEND={}; // id temporal -> promesa con el id real (para no duplicar si se edita antes de que el servidor conteste)
 function saveEvent(e,id){
   var rid=id||e.id||"";
   if(/^tmp/.test(rid)&&PEND[rid])return PEND[rid].then(function(nid){return saveEvent(Object.assign({},e,{id:nid}),nid)});
   var data={id:rid,date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||"",rq:e.rq||""};
   var loc=Object.assign({},data,{id:rid||"tmp"+uid()}),i=-1;
+  // igual que el servidor: si la clase cae sobre una «pista sin clase», la ocupa ya en pantalla (nº de pista, confirmada) y la pista se recorta
+  if(["clase","reserva","entreno"].indexOf(data.type)>=0&&data.status!=="cancelar"){
+    var pe=null,best=0,a=+data.start,b=a+(+data.dur);
+    S.events.forEach(function(x){if(x.type!=="pista"||x.status==="cancelar"||x.date!==data.date||x.id===loc.id)return;
+      var ov=Math.min(x.start+x.dur,b)-Math.max(x.start,a);if(ov>best){best=ov;pe=x}});
+    if(pe){
+      loc.court=pe.court;loc.loc=pe.loc;
+      if(data.type!=="entreno"){loc.place="one";loc.status="confirmada"}
+      S.events=S.events.filter(function(x){return x!==pe});
+      [[pe.start,a],[b,pe.start+pe.dur]].forEach(function(r){if(r[1]-r[0]>=30)S.events.push(Object.assign({},pe,{id:"tmp"+uid(),start:r[0],dur:r[1]-r[0]}))});
+    }
+  }
   S.events.forEach(function(x,k){if(x.id===loc.id)i=k});
   if(i>=0)S.events[i]=Object.assign({},S.events[i],loc);else S.events.push(loc);
   render();
