@@ -110,15 +110,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ev.entreno{background:var(--ent);color:var(--ent-ink)}
 .ev.ocupado{background:var(--occ);color:var(--occ-ink)}
 .ev.nop{background:var(--occ);color:var(--occ-ink)}
-.ev.acc{border:1px dashed var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ev.acc{border:2px dashed rgba(7,30,46,.8);box-shadow:none}
 .ev.pistaok{background:var(--free);color:var(--free-ink);border:2px solid var(--one)}
 .ev.pistaok b,.ev.pistaok span{white-space:normal;overflow:visible;text-align:center}
 .ev.pistaok{text-align:center;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .ev.pistaok.half{left:50%}
-.ev.canc{border:1px dashed var(--danger);box-shadow:inset 0 0 0 2px rgba(229,72,77,.35)}
+.ev.canc{border:2px dashed #ff4d4f;box-shadow:none}
 .ev.pend{background:repeating-linear-gradient(45deg,var(--pq1),var(--pq1) 7px,var(--pq2) 7px,var(--pq2) 14px);color:var(--pq-ink);border:2px dashed var(--pq-line)}
 .ev.pend b{text-shadow:0 0 3px var(--pq2),0 0 3px var(--pq2)}
-.ev.mine{outline:2px solid var(--mine);outline-offset:-1px;z-index:3}
+.ev.mine{outline:0;z-index:3}
+.ev.mine::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--lime,#d4ff3a);box-shadow:0 0 0 1.5px rgba(7,30,46,.75)}
 .nowline{position:absolute;left:0;right:0;height:2px;background:#e5484d;z-index:4;pointer-events:none}
 .nowline::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d}
 /* month */
@@ -233,10 +234,10 @@ body::before{background:var(--court)}
 .col.past{background-color:#f4f6f8}
 .ev{border-radius:7px;border:0;box-shadow:0 1px 2px rgba(10,51,80,.25),inset 3px 0 0 rgba(0,0,0,.22);padding:2px 2px 2px 5px}
 .ev b{font-weight:600}
-.ev.acc{border:2px dashed var(--ink);box-shadow:0 1px 2px rgba(10,51,80,.25)}
-.ev.canc{border:2px dashed #ef4444;box-shadow:inset 0 0 0 2px rgba(239,68,68,.35);background-image:repeating-linear-gradient(135deg,rgba(239,68,68,.22) 0 6px,transparent 6px 12px)}
+.ev.acc{border:2px dashed rgba(7,30,46,.8);box-shadow:none}
+.ev.canc{border:2px dashed #ff4d4f;box-shadow:none;background-image:repeating-linear-gradient(135deg,rgba(255,77,79,.22) 0 6px,transparent 6px 12px)}
 .ev.pistaok{border:2px solid var(--one);border-radius:7px}
-.ev.mine{outline:2px solid var(--lime);outline-offset:-2px}
+.ev.mine{outline:0}
 .free{border-radius:8px;background:linear-gradient(180deg,#f1faf3,#e4f4e8);border:1.5px dashed var(--free-line);transition:transform .12s,box-shadow .12s}
 .free:hover{filter:none;transform:translateY(-1px);box-shadow:var(--sh1)}
 .nowline,.nowline::before{background:#ef4444}
@@ -293,11 +294,10 @@ body::before{background:var(--court)}
 .f input,.f select,.f textarea{background:var(--bg);color:var(--ink)}
 .f input::placeholder,.f textarea::placeholder{color:var(--muted)}
 select option{background:var(--surface);color:var(--ink)}
-.ev.mine{outline-color:var(--mine)}
+.ev.mine{outline:0}
 .ev .bd{background:rgba(255,255,255,.75)}
 :root[data-theme="dark"] .ev{box-shadow:0 1px 2px rgba(0,0,0,.4),inset 3px 0 0 rgba(0,0,0,.3)}
 :root[data-theme="dark"] .ev.pistaok{background:var(--free);color:var(--free-ink);border-color:var(--one)}
-:root[data-theme="dark"] .ev.acc{box-shadow:inset 0 0 0 1.5px #fff}
 :root[data-theme="dark"] .badge{box-shadow:0 0 0 2px var(--court)}
 :root[data-theme="dark"] .toast{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--lime)}
 :root[data-theme="dark"] .ov{background:rgba(2,10,16,.68)}
