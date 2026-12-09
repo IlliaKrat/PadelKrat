@@ -312,6 +312,11 @@ select option{background:var(--surface);color:var(--ink)}
 :root[data-theme="dark"] .scroller::-webkit-scrollbar-thumb{background:var(--line)}
 .bar .btn.thm{padding:7px 10px}
 select option{color:#0a3350;background:#fff}
+/* contraste: discontinuo claro en oscuro y oscuro en claro; horas libres más marcadas en claro */
+:root[data-theme="dark"] .ev.acc{border-color:#f4f9fc}
+:root[data-theme="light"] .ev.acc{border-color:#041a28}
+:root[data-theme="light"]{--free:#bde5c6;--fg1:#c8ebd0;--fg2:#a9dbb5;--free-line:#2c8a48;--free-ink:#0b3d19}
+:root[data-theme="light"] .free{border:2px dashed var(--free-line);font-weight:600}
 </style>
 </head><body>
 
