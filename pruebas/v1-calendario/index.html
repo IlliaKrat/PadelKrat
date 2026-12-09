@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<!-- PadelKrat · Вариант 1 — Календарь (variant-a-calendar.html) -->
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F1EA">
+<title>PadelKrat · Вариант 1 — Календарь</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F1EA; --surface:#FFFFFF; --surface-2:#E9E7DD; --ink:#101820; --muted:#5D6670; --line:#D9D6CA;
+  --ball:#D4F53C; --on-ball:#101820; --ball-ink:#4A6600; --ball-soft:#F3FBCF;
+  --c-one:#2E5BFF; --c-xir:#E8601A; --c-urb:#0E9A62; --c-upv:#0F8C9A; --c-entreno:#6B7280; --c-busy:#9AA0A6; --c-request:#C99400; --c-mine:#101820;
+  --danger:#D23A2A; --ok:#0E9A62;
+  --hatch:rgba(16,24,32,.06);
+  --shadow:0 1px 0 rgba(16,24,32,.04), 0 12px 32px -12px rgba(16,24,32,.22);
+  --r:14px; --r-sm:10px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --display:"Unbounded", "Onest", system-ui, sans-serif;
+  --body:"Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0A0F14; --surface:#121A22; --surface-2:#1A242E; --ink:#ECEFE6; --muted:#8E99A3; --line:#25313C;
+  --ball:#D4F53C; --on-ball:#0A0F14; --ball-ink:#D4F53C; --ball-soft:#1D2614;
+  --c-one:#5B80FF; --c-xir:#FF7A35; --c-urb:#23C083; --c-upv:#2BB3C2; --c-entreno:#8A929C; --c-busy:#6B747D; --c-request:#E6B422; --c-mine:#D4F53C;
+  --hatch:rgba(236,239,230,.05);
+  --shadow:0 1px 0 rgba(0,0,0,.3), 0 16px 40px -12px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;min-height:100dvh;
+  -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--c-one);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Header ---------- */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:calc(10px + var(--sat)) calc(16px + var(--sar)) 10px calc(16px + var(--sal));display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.mark{width:34px;height:34px;border-radius:50%;background:var(--ball);position:relative;flex:none;box-shadow:inset -3px -3px 0 rgba(0,0,0,.08)}
+.mark::before,.mark::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--on-ball);opacity:.85;clip-path:inset(0 60% 0 0)}
+.mark::after{clip-path:inset(0 0 0 60%)}
+.brand b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.02em;display:block;line-height:1}
+.brand small{display:block;color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{appearance:none;-webkit-appearance:none;height:44px;padding:0 30px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  font-size:16px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.icon-btn svg{width:20px;height:20px}
+.tabs-top{display:none}
+
+/* ---------- Layout ---------- */
+main{padding:0 0 calc(88px + var(--sab))}
+.view[hidden]{display:none!important}
+
+/* Day strip */
+.strip-wrap{position:sticky;top:calc(65px + var(--sat));z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px calc(16px + var(--sar)) 12px calc(16px + var(--sal));scrollbar-width:none;overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}
+.wk-sep{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  padding:0 2px;border-left:1px dashed var(--line);margin-left:2px;text-align:center}
+.day{flex:none;scroll-snap-align:start;min-width:60px;min-height:84px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 8px 10px;position:relative;
+  transition:transform .16s var(--ease-out),background-color .2s,border-color .2s}
+.day:active{transform:scale(.96)}
+.day .dw{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.day .dn{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.1}
+.day .cap{width:34px;height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.day .cap i{display:block;height:100%;background:var(--ball-ink)}
+.day .cap-n{font-size:10px;color:var(--muted);font-weight:600;line-height:1}
+.day.full .dn{color:var(--muted)}
+.vdots{display:flex;gap:3px;height:6px;margin-top:4px}
+.vdots i{width:6px;height:6px;border-radius:50%;background:var(--cc)}
+.day[aria-pressed="true"] .vdots i{box-shadow:0 0 0 1.5px var(--bg)}
+[data-theme="dark"] .day[aria-pressed="true"] .vdots i{box-shadow:0 0 0 1.5px var(--on-ball)}
+.day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.day[aria-pressed="true"] .dw,.day[aria-pressed="true"] .cap-n{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.day[aria-pressed="true"] .dn{color:var(--ball)}
+[data-theme="dark"] .day[aria-pressed="true"] .dn{color:var(--on-ball)}
+[data-theme="dark"] .day[aria-pressed="true"]{background:var(--ball);border-color:var(--ball);color:var(--on-ball)}
+[data-theme="dark"] .day[aria-pressed="true"] .cap i{background:var(--on-ball)}
+.day[aria-pressed="true"] .cap{background:rgba(127,127,127,.35)}
+.day[aria-pressed="true"] .cap i{background:var(--ball)}
+
+/* Day head */
+.dayhead{padding:20px calc(16px + var(--sar)) 6px calc(16px + var(--sal));display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.dayhead h1{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em;line-height:1.05;text-transform:capitalize}
+.dayhead h1 span{display:block;font-family:var(--body);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.dayhead .meta{margin-left:auto;font-size:13px;color:var(--muted);font-weight:500;text-align:right}
+.dayhead .meta b{display:block;font-family:var(--display);font-size:18px;color:var(--ink);font-weight:700}
+.banner{margin:10px calc(16px + var(--sar)) 0 calc(16px + var(--sal));padding:12px 14px;border-radius:var(--r-sm);display:flex;gap:10px;align-items:center;
+  background:color-mix(in srgb,var(--c-xir) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--c-xir) 40%,transparent);font-size:14px;font-weight:500}
+.banner i{width:10px;height:10px;border-radius:50%;background:var(--c-xir);flex:none}
+.hint{padding:6px calc(16px + var(--sar)) 0 calc(16px + var(--sal));font-size:13px;color:var(--muted)}
+
+/* Timeline (mobile) */
+.timeline{padding:14px calc(16px + var(--sar)) 24px calc(12px + var(--sal));display:grid;grid-template-columns:52px 1fr;column-gap:10px}
+.tl-time{font-size:13px;font-weight:600;color:var(--muted);text-align:right;padding-top:12px;position:relative}
+.tl-time b{display:block;color:var(--ink);font-family:var(--display);font-weight:500;font-size:14px}
+.tl-item{position:relative;margin-bottom:10px}
+.tl-rail{grid-column:1}
+.busy{border-radius:var(--r-sm);padding:10px 12px 10px 16px;min-height:52px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px),var(--surface-2)}
+.busy::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc,var(--c-busy))}
+.busy .lbl{font-weight:600;color:var(--ink)}
+.busy .rng{margin-left:auto;font-size:13px}
+.busy.mine{background:var(--ball-soft);color:var(--ink);outline:2px dashed var(--ball-ink);outline-offset:-2px}
+.past{border-radius:var(--r-sm);padding:12px 14px;font-size:13px;color:var(--muted);border:1px dashed var(--line)}
+
+.free{border-radius:var(--r);background:var(--surface);border:2px solid var(--ink);padding:14px 12px 12px;box-shadow:var(--shadow);position:relative}
+[data-theme="dark"] .free{border-color:color-mix(in srgb,var(--ball) 55%,transparent)}
+.free-h{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 4px 12px}
+.fh1{display:flex;align-items:center;gap:8px;width:100%}
+.fh1 .len{margin-left:auto;font-size:13px;color:var(--muted);font-weight:500}
+.cbadge{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;padding:6px 11px 6px 9px;border-radius:999px;
+  background:color-mix(in srgb,var(--cc) 13%,var(--surface));color:color-mix(in srgb,var(--cc) 78%,var(--ink))}
+.cbadge i,.courtcard>i{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 25%,transparent)}
+.fsec+.fsec{border-top:1.5px dashed var(--line);margin-top:14px;padding-top:14px}
+.multi-tag{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:0 4px 12px}
+.sw-free{background:var(--ball)!important;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.busy .sub{font-weight:500;color:var(--muted)}
+.courtcard{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r-sm);border:1.5px solid var(--cc);background:color-mix(in srgb,var(--cc) 9%,var(--surface))}
+.courtcard b{display:block;font-size:16px}
+.courtcard small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.summary .dot{margin-right:6px}
+.free-tag{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--ball);color:var(--on-ball);padding:4px 8px;border-radius:6px}
+.free-h .rng{font-family:var(--display);font-weight:700;font-size:16px}
+.free-h .rng{white-space:nowrap}
+.free-h .len{margin-left:auto;font-size:13px;color:var(--muted);font-weight:500}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.slot{min-height:56px;border-radius:var(--r-sm);background:var(--ball);color:var(--on-ball);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:transform .14s var(--ease-out),filter .2s;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.slot:active{transform:scale(.96)}
+.slot b{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.01em}
+.slot small{font-size:12px;font-weight:600;opacity:.75}
+.slot.short{background:color-mix(in srgb,var(--ball) 45%,var(--surface))}
+.mgrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.mhead{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0 0 4px;min-width:0}
+.mhead .cbadge{font-size:13px;max-width:100%}
+.mhead small{font-size:12px;color:var(--muted);font-weight:600;padding-left:4px}
+.mgrid .slot{box-shadow:inset 4px 0 0 var(--cc),inset 0 -2px 0 rgba(0,0,0,.12)}
+.slot-none{border-radius:var(--r-sm);border:1.5px dashed var(--line);min-height:56px;opacity:.6}
+.free-note{font-size:12px;color:var(--muted);padding:10px 4px 0}
+.empty-day{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.empty-day b{display:block;font-family:var(--display);color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* Week grid (desktop only) */
+.week{display:none}
+.aside{display:none}
+
+/* Legend + prices (shared) */
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px calc(16px + var(--sar)) 4px calc(16px + var(--sal));font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;background:var(--cc)}
+.link{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--ball-ink);text-decoration-thickness:2px;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.ptable{width:100%;border-collapse:collapse;font-size:14px}
+.ptable th,.ptable td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.ptable th:first-child,.ptable td:first-child{text-align:left}
+.ptable thead th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.ptable td b{font-family:var(--display);font-weight:500}
+.pnote{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
+.pcap{font-family:var(--display);font-weight:700;font-size:14px;margin:18px 0 4px}
+
+/* ---------- Bottom tabs (mobile) ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:8px calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{height:52px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;color:var(--muted);position:relative}
+.tab svg{width:20px;height:20px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+[data-theme="dark"] .tab[aria-selected="true"]{background:var(--ball);color:var(--on-ball)}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--ball);color:var(--on-ball);font-size:12px;font-weight:700;display:inline-grid;place-items:center;padding:0 6px}
+.tab[aria-selected="true"] .badge{background:var(--bg);color:var(--ink)}
+
+/* ---------- Requests ---------- */
+.reqs-head{padding:20px calc(16px + var(--sar)) 8px calc(16px + var(--sal))}
+.reqs-head h1{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em}
+.reqs-head p{color:var(--muted);font-size:14px;margin-top:4px}
+.reqs{display:grid;gap:12px;padding:8px calc(16px + var(--sar)) 24px calc(16px + var(--sal))}
+.grp{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 2px 0}
+.req{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:64px 1fr;gap:12px 14px;position:relative;overflow:hidden}
+.req.fresh{animation:fresh 1.6s var(--ease-out)}
+@keyframes fresh{0%{box-shadow:0 0 0 3px var(--ball)}100%{box-shadow:0 0 0 0 transparent}}
+.req-date{border-radius:var(--r-sm);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;text-align:center}
+.req-date small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.req-date b{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.1}
+.req-main .t{font-family:var(--display);font-weight:700;font-size:17px}
+.req-main .d{font-size:13px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cc);display:inline-block;margin-right:5px;vertical-align:0}
+.status{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.pill{display:inline-flex;align-self:flex-start;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--surface-2)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.pending{background:color-mix(in srgb,var(--c-request) 18%,var(--surface));color:color-mix(in srgb,var(--c-request) 75%,var(--ink))}
+.pill.accepted{background:color-mix(in srgb,var(--c-one) 14%,var(--surface));color:var(--c-one)}
+.pill.confirmed{background:color-mix(in srgb,var(--ok) 16%,var(--surface));color:var(--ok)}
+.pill.unavailable{background:color-mix(in srgb,var(--danger) 13%,var(--surface));color:var(--danger)}
+.pill.cancelled{color:var(--muted);text-decoration:line-through}
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.track span{height:4px;border-radius:4px;background:var(--surface-2)}
+.track span.on{background:var(--ink)}
+[data-theme="dark"] .track span.on{background:var(--ball)}
+.track.stop span.on{background:var(--muted)}
+.req-actions{grid-column:1/-1;display:flex;gap:8px}
+.btn{min-height:48px;border-radius:var(--r-sm);padding:0 18px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .14s var(--ease-out),background-color .2s,color .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ball);color:var(--on-ball);box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn-ghost{border:1px solid var(--line);background:var(--surface)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.req-cancel{flex:1}
+
+/* ---------- Sheet ---------- */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(6,10,14,.5);opacity:0;pointer-events:none;transition:opacity .24s ease}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:94dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:22px 22px 0 0;
+  transform:translateY(105%);visibility:hidden;transition:transform .32s var(--ease-out),visibility 0s .32s;box-shadow:0 -20px 60px -20px rgba(0,0,0,.4)}
+.sheet.open{transform:none;visibility:visible;transition:transform .32s var(--ease-out),visibility 0s}
+.sheet-grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
+.sheet-head{padding:10px calc(16px + var(--sar)) 12px calc(16px + var(--sal));display:flex;align-items:flex-start;gap:12px;flex:none;border-bottom:1px solid var(--line)}
+.sheet-head h2{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.15}
+.sheet-head p{font-size:13px;color:var(--muted);margin-top:4px}
+.sheet-head p::first-letter{text-transform:uppercase}
+.sheet-head .icon-btn{margin-left:auto}
+.sheet-body{overflow-y:auto;padding:4px calc(16px + var(--sar)) 20px calc(16px + var(--sal));overscroll-behavior:contain;flex:1}
+.sheet-foot{flex:none;padding:12px calc(16px + var(--sar)) calc(12px + var(--sab)) calc(16px + var(--sal));border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;background:var(--surface)}
+.total small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.total b{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em;line-height:1}
+.total b.bump{animation:bump .3s var(--ease-out)}
+@keyframes bump{0%{transform:translateY(3px);opacity:.4}100%{transform:none;opacity:1}}
+.sheet-foot .btn{margin-left:auto;flex:1;max-width:260px;min-height:54px;font-size:16px}
+
+.field{padding-top:18px}
+.field>label,.field .flabel{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:14px;margin-bottom:8px}
+.field .opt{font-weight:500;color:var(--muted);font-size:12px}
+.input{width:100%;min-height:50px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface);padding:12px 14px;font-size:16px;transition:border-color .15s}
+.input:focus{outline:none;border-color:var(--ink)}
+textarea.input{min-height:84px;resize:vertical}
+.input.err{border-color:var(--danger)}
+.err-msg{color:var(--danger);font-size:13px;margin-top:6px;font-weight:500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--surface-2);padding:4px;border-radius:12px}
+.seg button{min-height:44px;border-radius:9px;font-weight:600;font-size:15px;color:var(--muted);transition:background-color .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button[disabled]{opacity:.35;cursor:not-allowed}
+.times{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.times::-webkit-scrollbar{display:none}
+.times button{flex:none;min-width:70px;min-height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);font-family:var(--display);font-weight:500;font-size:15px}
+.times button[aria-pressed="true"]{background:var(--ball);border-color:var(--ball);color:var(--on-ball);font-weight:700}
+.durs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dur{min-height:64px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface);text-align:left;padding:10px 10px;display:flex;flex-direction:column;justify-content:center}
+.dur b{font-family:var(--display);font-weight:700;font-size:17px}
+.dur small{font-size:13px;color:var(--muted);font-weight:500}
+.dur[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+[data-theme="dark"] .dur[aria-pressed="true"]{border-color:var(--ball);box-shadow:inset 0 0 0 1px var(--ball)}
+.dur[disabled]{opacity:.4;cursor:not-allowed}
+.courts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.court{min-height:52px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;font-weight:600;font-size:14px}
+.court i{width:12px;height:12px;border-radius:50%;background:var(--cc);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 22%,transparent)}
+.court[aria-pressed="true"]{border-color:var(--cc);box-shadow:inset 0 0 0 1px var(--cc);background:color-mix(in srgb,var(--cc) 9%,var(--surface))}
+.court[disabled]{opacity:.35;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted);margin-top:8px;display:flex;gap:6px}
+.note.warn{color:var(--danger);font-weight:500}
+.breakdown{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* Success */
+.done{padding:28px 4px 8px;text-align:center}
+.done .ball{width:88px;height:88px;margin:0 auto 18px;border-radius:50%;background:var(--ball);display:grid;place-items:center;animation:pop .5s var(--ease-out) both}
+.done .ball svg{width:44px;height:44px;color:var(--on-ball);stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .25s ease-out forwards}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.done h2{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.03em}
+.done p{color:var(--muted);margin-top:6px;font-size:16px}
+.summary{margin:22px 0 6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
+.summary div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.summary div:last-child{border:0}
+.summary span{color:var(--muted)}
+.summary b{text-align:right}
+.done-actions{display:grid;gap:8px;margin-top:16px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (hover:hover){
+  .slot:hover{filter:brightness(1.05) saturate(1.1)}
+  .day:hover{border-color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--ink)}
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width:1024px){
+  body{font-size:15px}
+  .top{padding:14px 32px;gap:14px}
+  .brand b{font-size:20px}
+  .tabbar{display:none}
+  main{padding:0 0 40px}
+  .tabs-top{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:999px;margin-right:12px}
+  .tabs-top .tab{height:44px;padding:0 18px;border-radius:999px;font-size:14px}
+  .strip-wrap{top:73px}
+  .strip{padding:14px 32px;gap:10px}
+  .day{flex:1 1 0;width:auto;min-width:64px}
+  .book{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 28px;padding:0 32px}
+  .dayhead,.banner,.hint,.legend{padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+  .dayhead h1{font-size:30px}
+  .timeline{display:none}
+  .week{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+  .wk-h{height:62px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:0 12px;text-align:left;position:relative}
+  .wk-h:first-child{border-left:0}
+  .wk-h small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .wk-h b{font-family:var(--display);font-weight:700;font-size:18px}
+  .wk-h em{font-style:normal;font-size:11px;font-weight:700;color:var(--c-xir);position:absolute;right:10px;top:12px}
+  .wk-h.sel{background:var(--ink);color:var(--bg)}
+  .wk-h.sel small{color:color-mix(in srgb,var(--bg) 65%,transparent)}
+  [data-theme="dark"] .wk-h.sel{background:var(--ball);color:var(--on-ball)}
+  [data-theme="dark"] .wk-h.sel small{color:color-mix(in srgb,var(--on-ball) 65%,transparent)}
+  .wk-axis{position:relative}
+  .wk-axis span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;font-weight:600;color:var(--muted)}
+  .wk-col{position:relative;border-left:1px solid var(--line);
+    background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px calc(var(--slot)*2)),
+                     repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 45%,transparent) 0 1px,transparent 1px var(--slot));}
+  .wk-col.sel{background-color:color-mix(in srgb,var(--ball) 7%,transparent)}
+  .ev{position:absolute;left:4px;right:4px;border-radius:8px;padding:5px 8px 5px 10px;font-size:12px;line-height:1.25;overflow:hidden;color:var(--muted);
+    background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px),var(--surface-2)}
+  .ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
+  .ev b{display:block;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev.mine{background:var(--ball-soft);outline:2px dashed var(--ball-ink);outline-offset:-2px}
+  .pastz{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(135deg,var(--hatch) 0 4px,transparent 4px 8px);border-bottom:2px solid var(--danger)}
+  .fw{position:absolute;border-radius:8px;border:2px solid var(--ink);background:color-mix(in srgb,var(--ball) 16%,var(--surface));cursor:pointer;text-align:left;padding:5px 8px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;overflow:hidden}
+  [data-theme="dark"] .fw{border-color:color-mix(in srgb,var(--ball) 60%,transparent);background:color-mix(in srgb,var(--ball) 8%,var(--surface))}
+  .fw{box-shadow:inset 0 4px 0 var(--cc);padding-top:8px!important}
+  .fw.narrow{padding-left:5px!important;padding-right:4px!important}
+  .fw .fc{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--cc) 80%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;pointer-events:none}
+  .fw.narrow .fp{display:none}
+  .fw .fp{font-size:12px;color:var(--muted);font-weight:500;pointer-events:none}
+  .fw .fpr{font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink);pointer-events:none;margin-top:2px}
+  .ghost{position:absolute;left:2px;right:2px;border-radius:6px;background:var(--ball);color:var(--on-ball);padding:5px 8px;pointer-events:none;opacity:0;
+    transition:opacity .12s;box-shadow:0 6px 18px -6px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:flex-start}
+  .ghost b{font-family:var(--display);font-size:13px;font-weight:700}
+  .ghost small{font-size:12px;font-weight:600}
+  .fw:hover .ghost,.fw:focus-visible .ghost{opacity:1}
+  .aside{display:block;position:sticky;top:200px;align-self:start;padding-top:22px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+  .card h3{font-family:var(--display);font-weight:700;font-size:15px;margin-bottom:10px}
+  .card .legend{padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .how{display:grid;gap:10px;font-size:14px;counter-reset:s}
+  .how li{list-style:none;display:flex;gap:10px;align-items:flex-start}
+  .how li::before{counter-increment:s;content:counter(s);width:24px;height:24px;flex:none;border-radius:50%;background:var(--ball);color:var(--on-ball);font-weight:700;font-size:13px;display:grid;place-items:center}
+  .book>.legend{display:none}
+  .reqs-head{padding:28px 32px 8px}
+  .reqs{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));padding:8px 32px 32px;align-items:start}
+  .grp{grid-column:1/-1}
+  .sheet{left:auto;top:0;bottom:0;width:480px;max-height:none;border-radius:22px 0 0 22px;transform:translateX(105%)}
+  .sheet-grab{display:none}
+  .sheet-head{padding:22px 24px 16px}
+  .sheet-body{padding:4px 24px 24px}
+  .sheet-foot{padding:16px 24px}
+}
+@media (min-width:1600px){ .book{grid-template-columns:minmax(0,1fr) 380px} }
+/* ===== roles, payments, admin, places ===== */
+:root{--m-cash:#0E9A62;--m-bizum:#05A6C8;--m-mono:#101820}
+[data-theme="dark"]{--m-mono:#ECEFE6}
+.rolebar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px calc(16px + var(--sar)) 10px calc(16px + var(--sal));border-bottom:1px solid var(--line);
+  background:repeating-linear-gradient(135deg,transparent 0 10px,var(--hatch) 10px 20px)}
+.rb-l{font-size:12px;font-weight:600;color:var(--muted)}
+.rb-seg{flex:1 1 0;min-width:0;max-width:420px;padding:3px}
+.rb-seg button{font-size:14px;padding:0 4px}
+@media (max-width:1023px){.rb-who{flex-basis:100%;justify-content:flex-end}.rb-who.g{display:none}.rolebar{padding-top:8px;padding-bottom:8px}.rb-l{flex-basis:100%}.rb-seg{flex-basis:100%;max-width:none}.rb-seg button{line-height:1.15;padding:2px 4px}}
+.sheet.open~.pkt-help{display:none!important}
+.rb-who{font-size:13px;color:var(--muted);display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
+.rb-who b{color:var(--ink)}
+.link.sm{font-size:14px}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
+.btn svg{width:16px;height:16px}
+a.btn{text-decoration:none;color:inherit}
+a.btn-ink{color:var(--bg)}
+.danger-t{color:var(--danger)}
+.btn-tg{background:#2AABEE;color:#fff}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.panel h3{font-family:var(--display);font-weight:700;font-size:15px;margin-bottom:12px}
+.panel .legend{padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plbl{font-size:12px;color:var(--muted);font-weight:600}
+.sw-free{background:var(--ball)!important;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.place{border:1.5px solid color-mix(in srgb,var(--cc) 35%,var(--line));border-radius:var(--r-sm);padding:12px;background:color-mix(in srgb,var(--cc) 5%,var(--surface));text-align:left}
+.pl-h{display:flex;align-items:center;gap:8px}
+.pl-h i,.clubf .pl-h i{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 25%,transparent)}
+.pl-h b{font-size:15px}
+.pl-a{font-size:13px;color:var(--muted);margin-top:4px}
+.pl-map{width:100%;height:160px;border:0;border-radius:12px;display:block;margin-top:10px;background:var(--surface-2)}
+.pl-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.place-list{display:grid;gap:10px}
+.done .place{margin-top:12px}
+.req-place,.payrow,.rnote,.prop{grid-column:1/-1}
+.payrow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pill.paidp{background:color-mix(in srgb,var(--ok) 16%,var(--surface));color:var(--ok)}
+.pill.unpaidp{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger)}
+.rnote{font-size:13px;background:var(--surface-2);padding:8px 10px;border-radius:8px}
+.prop{background:var(--ball-soft);border-radius:var(--r-sm);padding:12px;display:grid;gap:6px;font-size:14px}
+.prop-a{display:flex;gap:8px}.prop-a .btn{flex:1}
+.login-hint{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border:1px dashed var(--line);border-radius:var(--r-sm);font-size:14px;color:var(--muted)}
+.login-hint.inline{margin-top:10px;border:0;padding:0}
+.login-acts{display:grid;gap:8px;margin-top:18px}
+.input.code{font-size:24px;letter-spacing:.4em;text-align:center;font-family:var(--display)}
+.idcard{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line)}
+.idcard small{display:block;font-size:12px;color:var(--muted)}.idcard b{display:block}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--ball);color:var(--on-ball);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;flex:none}
+.methods{display:grid}
+.method{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.method:last-child{border:0}
+.method>div{flex:1;min-width:0}.method b{display:block}.method small{color:var(--muted);font-size:13px}
+.mi{width:38px;height:38px;border-radius:10px;background:var(--mc);color:var(--surface);display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--display);flex:none}
+.claim-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.debt{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.debt small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.debt b{font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.02em}
+.debt.has{border:2px solid var(--ink)}
+[data-theme="dark"] .debt.has{border-color:var(--ball)}
+.okmark{width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800}
+.acc{display:grid;gap:12px;padding:0 calc(16px + var(--sar)) 24px calc(16px + var(--sal))}
+.acc-main{display:grid;gap:12px;align-content:start}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.kpi b{display:block;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpis .kpi{background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px}
+.kpi.big b{font-size:30px}
+.goal{margin:14px 0}
+.goal-bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.goal-bar i{display:block;height:100%;background:var(--ball-ink)}
+.goal small{font-size:12px;color:var(--muted);margin-top:6px;display:block}
+.favs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.favs small{display:block;font-size:12px;color:var(--muted)}.favs b{font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:136px;margin-top:6px}
+.bcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bar{width:100%;max-width:36px;border-radius:6px 6px 2px 2px;background:var(--surface-2)}
+.bar.cur{background:var(--ball)}
+.bv{font-size:12px;font-weight:700}.bcol small{font-size:11px;color:var(--muted);text-transform:capitalize}
+.note-row{padding:8px 0;border-bottom:1px solid var(--line)}.note-row:last-child{border:0}
+.note-row small{color:var(--muted);font-size:12px}.note-row p{font-size:14px}
+.page{padding:4px calc(16px + var(--sar)) 24px calc(16px + var(--sal))}
+.qgrid{display:grid;gap:12px;margin-bottom:8px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start}
+.q-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.q-c{font-size:13px;color:var(--muted)}
+.q-price{font-family:var(--display);font-size:20px}
+.q-when{font-family:var(--display);font-weight:700;font-size:17px}
+.q-when::first-letter,.opt-btn b::first-letter,.pr-l small::first-letter{text-transform:uppercase}
+.q-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.q-com{font-size:14px;font-style:italic;color:var(--muted)}
+.q-prop{font-size:13px;background:var(--ball-soft);padding:8px 10px;border-radius:8px}
+.q-acts{display:flex;gap:8px;flex-wrap:wrap}.q-acts .btn{flex:1 1 auto}
+.tag{font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--ball);color:var(--on-ball);text-transform:uppercase;letter-spacing:.06em;vertical-align:2px}
+.tag.g{background:var(--surface-2);color:var(--muted)}
+.pay-top{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.pay-top>.panel{margin:0}
+.pay-top>.panel:last-child{grid-column:1/-1}
+.cols-pay>.panel{margin-top:12px}
+.mbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--surface-2);margin:10px 0}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border:0}
+.prow>.btn{grid-column:1/-1}
+.pr-l b{display:block}.pr-l small{color:var(--muted);font-size:12px;display:block}
+.pr-r{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ptog{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--danger);color:var(--danger);font-weight:700;font-size:13px}
+.ptog.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.mseg{display:flex;gap:4px;background:var(--surface-2);padding:3px;border-radius:999px}
+.mseg button{min-height:38px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+.mseg [aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.debt-n{color:var(--danger)}
+.cl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;text-align:left;width:100%;min-height:44px}
+.cl-stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.cl-stats b{color:var(--ink)}
+.cl-hist .prow{grid-template-columns:minmax(0,1fr) auto}
+.cl-hist .prow .pill{grid-column:1/-1}
+.clubf{gap:4px}
+.clubf .field{padding-top:8px;display:block}
+.courts-list{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.courts-list span{font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--cc) 12%,var(--surface));color:color-mix(in srgb,var(--cc) 80%,var(--ink))}
+.opts{display:grid;gap:8px}
+.opt-btn{min-height:56px;text-align:left;padding:10px 14px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface);box-shadow:inset 5px 0 0 var(--cc)}
+.opt-btn b{display:block}.opt-btn small{color:var(--muted);font-size:13px}
+.courts3{display:grid;gap:8px}
+.seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+.dayhead .add-slot{min-height:44px}
+.sec-h{font-family:var(--display);font-size:16px;margin:8px 0 10px}
+#clubs-m{padding:8px calc(16px + var(--sar)) 24px calc(16px + var(--sal))}
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--sab));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);
+  padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:90;transition:opacity .2s,transform .2s var(--ease-out);max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tabbar{grid-template-columns:repeat(var(--n,2),1fr)}
+.tabbar.many{gap:2px;padding-left:calc(4px + var(--sal));padding-right:calc(4px + var(--sar))}
+.tabbar.many .tab{flex-direction:column;gap:2px;font-size:11px;height:56px;padding:0 2px;border-radius:12px}
+.tabbar.many .tab .badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:18px;height:18px;font-size:11px;padding:0 5px}
+.tabs-top .tab svg{width:18px;height:18px}
+@media (min-width:1024px){
+  .rolebar{padding:10px 32px}
+  .acc{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:0 32px 32px;align-items:start}
+  .acc-main .grp{grid-column:1/-1}
+  .page{padding:8px 32px 32px}
+  .qgrid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  .cols-pay{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .cols-pay>.panel{margin:0}
+  .pay-top{grid-column:1/-1;grid-template-columns:1fr 1fr 2fr}
+  .pay-top>.panel:last-child{grid-column:auto}
+  .span2{grid-column:1/-1}
+  .prow>.btn{grid-column:auto}
+  .prow:has(>.btn){grid-template-columns:minmax(0,1fr) auto auto}
+  .span2 .prow{grid-template-columns:minmax(0,1fr) 80px auto}
+  .span2 .pr-r{grid-column:auto;justify-content:flex-end}
+  #clubs-m{display:none}
+  .toast{bottom:28px}
+  .tabs-top .tab{padding:0 14px}
+}
+/* ===== drag-to-pick calendar ===== */
+:root{--free:#12A150;--free-bg:#E4F6EA;--c-urb:#D6336C}
+[data-theme="dark"]{--free:#34D27F;--free-bg:#12301F;--c-urb:#F06595}
+.timeline{display:block;padding:12px calc(12px + var(--sar)) 24px calc(8px + var(--sal))}
+.tl-hint{padding:0 0 12px 52px!important}
+.dayline{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 8px}
+.d-axis{position:relative}
+.d-axis span{position:absolute;right:0;transform:translateY(-50%);font-size:12px;font-weight:600;color:var(--muted)}
+.dcol{position:relative;background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px calc(var(--slot)*2)),
+  repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 45%,transparent) 0 1px,transparent 1px var(--slot))}
+.mcol{border:1px solid var(--line);border-radius:12px;background-color:var(--surface)}
+.dcol .ev{position:absolute;left:3px;right:3px;border-radius:8px;padding:4px 8px 4px 11px;font-size:12px;line-height:1.25;overflow:hidden;color:var(--muted);
+  background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px),var(--surface-2);opacity:.8}
+.dcol .ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
+.dcol .ev b{display:block;color:var(--ink);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcol .ev{font-size:13px;display:flex;gap:10px;align-items:flex-start;padding-top:8px}
+.mcol .ev b{font-size:14px}
+.dcol .ev.mine{opacity:1;background:var(--ball-soft);outline:2px dashed var(--ball-ink);outline-offset:-2px}
+.dcol .pastz{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(135deg,var(--hatch) 0 4px,transparent 4px 8px);border-bottom:2px solid var(--danger)}
+.fw2{position:absolute;border-radius:10px;background:var(--free-bg);border:2px solid var(--free);cursor:pointer;transition:background-color .15s}
+.fw2:focus-visible{outline:3px solid var(--c-one);outline-offset:2px}
+.fw-l{position:absolute;left:0;right:0;top:0;padding:2px 7px;display:flex;flex-direction:column;line-height:1.2;pointer-events:none;overflow:hidden}
+.fw-l b{font-size:11px;font-weight:800;color:color-mix(in srgb,var(--free) 70%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fw-l span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fw-l i{width:8px;height:8px;border-radius:50%;background:var(--cc);flex:none}
+.mcol .fw-l{flex-direction:row;align-items:center;gap:10px;padding:0 10px;height:var(--slot)}
+.mcol .fw-l b{font-size:14px}.mcol .fw-l span{font-size:13px}
+.mcol .fw2.narrow .fw-l{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 8px}
+.mcol .fw2.narrow .fw-l b{font-size:12px}.mcol .fw2.narrow .fw-l span{font-size:11px}
+.tick{position:absolute;left:0;right:0;height:0;border-top:1px dashed color-mix(in srgb,var(--free) 50%,transparent);pointer-events:none}
+.tick.hr{border-top-style:solid}
+.tick span{position:absolute;left:6px;top:1px;font-size:10px;line-height:1;color:color-mix(in srgb,var(--free) 70%,var(--ink));font-weight:700}
+.mcol .tick span{font-size:12px;left:10px;top:4px}
+.pick{position:absolute;left:3px;right:3px;z-index:3;border-radius:10px;background:var(--ball);color:var(--on-ball);
+  box-shadow:0 10px 24px -8px rgba(0,0,0,.45),0 0 0 2px var(--ink);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:top .12s var(--ease-out),height .18s var(--ease-out)}
+[data-theme="dark"] .pick{box-shadow:0 10px 24px -8px rgba(0,0,0,.8),0 0 0 2px #fff}
+.pick.dragging{cursor:grabbing;transition:none;box-shadow:0 18px 36px -8px rgba(0,0,0,.55),0 0 0 3px var(--ink)}
+.grip{position:absolute;top:3px;left:50%;width:26px;height:4px;margin-left:-13px;border-radius:2px;background:rgba(0,0,0,.22)}
+.pk-t{display:flex;flex-direction:column;min-width:0;flex:1}
+.pk-t b{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-t span{font-size:12px;font-weight:700;opacity:.8}
+.mcol .pk-t b{font-size:20px}.mcol .pk-t span{font-size:14px}
+.pk-a{display:flex;flex-direction:column;gap:2px}
+.pk-a button{min-width:32px;height:20px;border-radius:6px;background:rgba(0,0,0,.12);font-size:11px;font-weight:800;color:var(--on-ball)}
+.mcol .pk-a{flex-direction:row;gap:6px}
+.mcol .pk-a button{min-width:52px;height:44px;font-size:14px;border-radius:10px}
+.mcol .fw2.narrow .pick{flex-direction:column;align-items:stretch;justify-content:center;gap:4px}
+.mcol .fw2.narrow .pk-t b{font-size:15px;white-space:normal;overflow:visible;line-height:1.15}
+.mcol .fw2.narrow .pk-a button{flex:1;min-width:0}
+.wk-col .fw2.narrow .pk-a{display:none}
+.wk-col .fw2.narrow .pk-t b{font-size:11px}
+.pickbar{position:fixed;left:0;right:0;bottom:calc(68px + var(--sab));z-index:45;background:var(--surface);border-top:1px solid var(--line);
+  box-shadow:0 -12px 30px -14px rgba(0,0,0,.35);padding:10px calc(12px + var(--sar)) 10px calc(12px + var(--sal));display:grid;gap:8px}
+.pickbar[hidden]{display:none}
+.pb-row{display:flex;align-items:center;gap:8px}
+.pb-info{flex:1;min-width:0}
+.pb-info b{display:block;font-family:var(--display);font-size:15px;font-weight:700}
+.pb-info b::first-letter{text-transform:uppercase}
+.pb-info small{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-dur{flex:none;grid-auto-columns:auto;gap:2px;padding:3px}
+.pb-dur button{padding:0 9px;font-size:14px;min-height:44px}
+.pb-dur button.off{opacity:.38}
+.pb-go{flex:1;min-height:48px;padding:0 12px}
+.pb-note{font-size:13px;color:var(--danger);font-weight:600}
+body.picking main{padding-bottom:calc(210px + var(--sab))}
+body.picking .pkt-help{bottom:calc(196px + var(--sab))!important}
+@media (min-width:1024px){
+  .timeline{display:none}
+  .wk-col.dcol{border-radius:0}
+  .pickbar{left:32px;right:400px;bottom:16px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:14px}
+  .pickbar .pb-row{display:contents}
+  .pickbar .pb-row .icon-btn{order:9}
+  .pickbar .pb-go{flex:0 0 auto;padding:0 22px}
+  .pickbar .pb-note{order:8}
+  body.picking main{padding-bottom:110px}
+  body.picking .pkt-help{bottom:100px!important}
+}
+.sw-free{background:var(--free-bg)!important;border:2px solid var(--free)!important}
+.wk-col .pk-t b{white-space:normal;line-height:1.15;font-size:12.5px}
+.pk-end{font-style:normal}
+.wk-col .fw2.narrow .pk-end{display:none}
+.wk-col .fw2.narrow .pick{padding:8px 4px 4px;justify-content:center;text-align:center}
+.wk-col .fw2.narrow .pk-t b{font-size:12px;overflow:visible;text-overflow:clip;letter-spacing:-.03em}
+@media (min-width:1600px){ .pickbar{right:440px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div><b>PadelKrat</b><small data-t="sub"></small></div>
+  </div>
+  <nav class="tabs-top" id="tabs-top" role="tablist"></nav>
+  <select class="lang" id="lang" aria-label="Idioma / Язык / Language">
+    <option value="es">ES</option><option value="ru">RU</option><option value="uk">UK</option><option value="en">EN</option>
+  </select>
+  <button class="icon-btn" id="theme" aria-label="Tema">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+<div class="rolebar" id="rolebar"></div>
+
+<main id="main">
+  <section class="view" id="v-book">
+    <div class="strip-wrap"><div class="strip" id="strip" role="toolbar"></div></div>
+    <div class="book">
+      <div>
+        <div class="dayhead" id="dayhead"></div>
+        <div id="banner"></div>
+        <div class="legend" id="legend-m"></div>
+        <div class="timeline" id="timeline"></div>
+        <div class="week" id="week"></div>
+        <div id="clubs-m"></div>
+      </div>
+      <aside class="aside" id="aside"></aside>
+    </div>
+  </section>
+  <section class="view" id="v-reqs" hidden></section>
+  <section class="view" id="v-acc" hidden></section>
+  <section class="view" id="v-queue" hidden></section>
+  <section class="view" id="v-pay" hidden></section>
+  <section class="view" id="v-clients" hidden></section>
+  <section class="view" id="v-clubs" hidden></section>
+</main>
+
+<nav class="tabbar" id="tabbar" role="tablist"></nav>
+<div class="pickbar" id="pickbar" hidden></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-grab"></div>
+  <div id="sheet-inner" style="display:flex;flex-direction:column;min-height:0;flex:1"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+/* ================= i18n ================= */
+const T = {
+ es:{sub:"Clases de pádel · Valencia",tabBook:"Reservar",tabReqs:"Mis solicitudes",tabAccount:"Mi cuenta",tabCal:"Calendario",tabQueue:"Solicitudes",tabPay:"Pagos",tabClients:"Clientes",
+  today:"Hoy",tomorrow:"Mañana",wk2:"Próxima",free:"Libre",from:"desde",noFree:"Completo",pastUntil:"Antes de {t} — ya pasó",
+  xirDay:"Día Xirivella: hoy todas las horas libres son en Xirivella",pickHint:"Toque la franja verde: aparece su clase. Arrástrela para elegir la hora. Precio: 1 jugador, pista incluida.",freeL:"Libre",bookAt:"Reservar a las {t}",durNoFit:"{d} no cabe en este hueco: elegimos {n}",dragHint:"arrastre o use −30 / +30",
+  pickHintA:"Toca un hueco para quitarlo. «+ Añadir hueco» para abrir uno nuevo.",short:"solo 1 h",
+  dayFull:"Este día está completo",dayFullSub:"Mira otro día en la tira de arriba.",dayOver:"Hoy ya no quedan horas",
+  legend:"Leyenda",one:"One Pádel",xir:"Xirivella",urb:"Urbanization",upv:"UPV",entreno:"Entreno",busy:"Ocupado",request:"Solicitud",mine:"Tu clase",
+  howTitle:"Cómo reservar",how1:"Elige un día arriba.",how2:"Haga clic en la franja verde y arrastre el bloque a la hora que quiera.",how3:"Deja tu nombre y contacto y envía. Te confirmo la hora.",
+  formTitle:"Solicitar clase",name:"Tu nombre",namePh:"Nombre y apellido",nameErr:"Escribe tu nombre",contact:"Teléfono o Telegram",contactPh:"+34 600 000 000 o @usuario",contactErr:"Deja un teléfono o Telegram",
+  players:"Jugadores",justMe:"Solo yo",rackets:"Palas de alquiler",none:"No",start:"Hora de inicio",duration:"Duración",comment:"Comentario",optional:"opcional",
+  commentPh:"Nivel, con quién vienes…",total:"Total · pista incluida",send:"Enviar solicitud",seePrices:"Ver precios",close:"Cerrar",
+  oneHourRule:"1 h solo para 1–2 jugadores",need90:"Para 3–4 jugadores hace falta 1 h 30 o 2 h. Elige otra hora.",noRoom:"No cabe: libre hasta {t}",
+  racketsNote:"1 pala gratis · 2 — 3 € · 3–4 — 5 €",racketsFee:"palas",pista:"Pista",courtL:"Pista",courtSet:"La pista la reserva el entrenador",sameTime:"{n} pistas libres a la misma hora",
+  sentTitle:"Solicitud enviada",sentBody:"Confirmaré la hora.",toReqs:"Ver mis solicitudes",toAcc:"Ir a mi cuenta",another:"Reservar otra",
+  when:"Cuándo",who:"Jugadores",where:"Pista",price:"Precio",statusL:"Estado",
+  reqsSub:"Solicitudes enviadas desde este navegador. Puedes cancelar mientras esperan confirmación.",upcoming:"Próximas",past:"Anteriores",cancelReq:"Cancelar solicitud",sure:"Sí, cancelar",emptyReqs:"Aún no tienes solicitudes",
+  st_pending:"Esperando confirmación",st_accepted:"Hora aceptada, pista aún sin reservar",st_confirmed:"Confirmada",st_unavailable:"No disponible",st_cancelled:"Cancelada",
+  prices:"Precios, €",dayB:"Día",transB:"Transición",eveB:"Tarde",p1:"1 jug.",p23:"2–3",p4:"4",h90:"1 h 30",h60:"1 h (1–2 jug.)",
+  pDesc:"Día — laborables hasta 17:00 y fines de semana. Transición — empieza antes de 17:00 y termina después. Tarde — laborables desde 17:00.",
+  pl:n=>n===1?"1 jugador":n+" jugadores",h:"h",min:"min",
+  demo:"Vea la app con los ojos de:",rGuest:"Invitado",rClient:"Cliente habitual",rAdmin:"Entrenador",logout:"Salir",reset:"Reiniciar demo",resetDone:"Demo reiniciada",
+  regularQ:"¿Eres cliente habitual?",login:"Entrar",bookingAs:"Reservas como",
+  loginTitle:"Entrar como cliente",phone:"Teléfono",getCode:"Recibir código",orTg:"Entrar con Telegram",codeSent:"Código enviado a {p} por SMS y Telegram",code:"Código",codeHint:"Demo: cualquier código de 4 cifras",codeErr:"Escribe 4 cifras",
+  pinTitle:"Acceso del entrenador",pin:"PIN",pinHint:"Demo PIN: 1234",pinErr:"PIN incorrecto",
+  hi:"Hola, {n}",since:"Cliente desde {d}",debt:"Pendiente de pago",noDebt:"Todo pagado",payNow:"Pagar",
+  payTitle:"Cómo pagar",cash:"Efectivo",cashD:"En la pista, al entrenador",bizumD:"Al número del entrenador",monoD:"Hucha de monobank",copy:"Copiar",copied:"Copiado",
+  iPaid:"Ya he pagado",iPaidQ:"¿Cómo has pagado?",claimSent:"Avisado. El entrenador lo confirmará.",paid:"Pagado",unpaid:"No pagado",claimed:"Avisado · {m} · falta confirmar",
+  myBookings:"Mis clases",statsTitle:"Estadística",thisMonth:"Este mes",allTime:"En total",lessons:"clases",hours:"h",streak:"Racha",weeks:"semanas seguidas",
+  favCourt:"Pista favorita",favTime:"Hora favorita",spent:"Gastado este mes",byMonth:"Clases por mes",notesTitle:"Notas del entrenador",nextGoal:"{n} más hasta {g} clases",
+  proposal:"El entrenador propone otra hora",accept:"Me va bien",decline:"No me va",
+  queueSub:"Nuevas solicitudes y horas aceptadas que esperan pista.",newReqs:"Nuevas",needCourt:"Hora aceptada · falta reservar pista",
+  confirm:"Confirmar",reject:"Rechazar",propose:"Proponer otra hora",courtBooked:"Pista reservada",proposed:"Propuesta enviada: {x}",
+  guestTag:"Invitado",regularTag:"Habitual",emptyQueue:"No hay solicitudes pendientes",pickNew:"Elige la nueva hora",
+  incomeWeek:"Ingresos · semana",incomeMonth:"Ingresos · mes",byMethod:"Este mes por método",debtors:"Deben",noDebtors:"Nadie debe",
+  toVerify:"Dicen que han pagado",sessions:"Clases de los últimos 30 días",confirmPay:"Confirmar pago",
+  sessionsN:"clases",lastVisit:"Última clase",history:"Historial",debtL:"Debe",
+  addSlot:"+ Añadir hueco",slotTitle:"Nuevo hueco libre",date:"Fecha",from2:"Desde",windowLen:"Duración del hueco",club:"Club",courtNo:"Pista nº",save:"Guardar hueco",
+  slotAdded:"Hueco añadido",slotClash:"Choca con otra clase o con el mismo número de pista",slotPast:"Esa hora ya pasó",slotLate:"El hueco termina después de las 22:00",
+  removeSlot:"Quitar hueco",slotRemoved:"Hueco quitado",freeSlot:"Hueco libre",adminHint:"Clic en un espacio vacío del calendario para añadir un hueco en ese día y hora.",
+  n1:"Buena bandeja. Siguiente: salida de pared de fondo.",n2:"Volea de revés más firme. 10 min de calentamiento antes de clase.",n3:"Saque: bajar el punto de impacto.",
+  n4:"Muy buen partido. Trabajamos la víbora.",n5:"En la red, un paso más atrás.",n6:"El globo defensivo, mucho mejor."},
+ ru:{sub:"Тренировки по паделу · Валенсия",tabBook:"Записаться",tabReqs:"Мои заявки",tabAccount:"Кабинет",tabCal:"Календарь",tabQueue:"Заявки",tabPay:"Оплаты",tabClients:"Клиенты",
+  today:"Сегодня",tomorrow:"Завтра",wk2:"Следующая",free:"Свободно",from:"от",noFree:"Занято",pastUntil:"До {t} — уже прошло",
+  xirDay:"День Xirivella: сегодня все свободные окна на Xirivella",pickHint:"Нажмите на зелёную полосу — появится блок тренировки. Потяните его, чтобы выбрать время. Цена: 1 игрок, корт включён.",freeL:"Свободно",bookAt:"Записаться на {t}",durNoFit:"{d} не помещается в это окно — выбрано {n}",dragHint:"тяните или жмите −30 / +30",
+  pickHintA:"Нажмите на окно, чтобы убрать его. «+ Добавить окно» — открыть новое.",short:"только 1 ч",
+  dayFull:"Этот день занят",dayFullSub:"Выберите другой день в ленте сверху.",dayOver:"На сегодня время закончилось",
+  legend:"Обозначения",one:"One Pádel",xir:"Xirivella",urb:"Urbanization",upv:"UPV",entreno:"Тренировка",busy:"Занято",request:"Заявка",mine:"Ваше занятие",
+  howTitle:"Как записаться",how1:"Выберите день сверху.",how2:"Кликните по зелёной полосе и перетащите блок на нужное время.",how3:"Оставьте имя и контакт и отправьте. Я подтвержу время.",
+  formTitle:"Заявка на тренировку",name:"Ваше имя",namePh:"Имя и фамилия",nameErr:"Впишите имя",contact:"Телефон или Telegram",contactPh:"+34 600 000 000 или @ник",contactErr:"Оставьте телефон или Telegram",
+  players:"Игроки",justMe:"Только я",rackets:"Ракетки в аренду",none:"Нет",start:"Время начала",duration:"Длительность",comment:"Комментарий",optional:"необязательно",
+  commentPh:"Уровень, с кем придёте…",total:"Итого · корт включён",send:"Отправить заявку",seePrices:"Цены",close:"Закрыть",
+  oneHourRule:"1 ч — только для 1–2 игроков",need90:"Для 3–4 игроков нужно 1 ч 30 или 2 ч. Выберите другое время.",noRoom:"Не помещается: свободно до {t}",
+  racketsNote:"1 ракетка бесплатно · 2 — 3 € · 3–4 — 5 €",racketsFee:"ракетки",pista:"корт",courtL:"Корт",courtSet:"Корт бронирует тренер",sameTime:"{n} свободных корта в это время",
+  sentTitle:"Заявка отправлена",sentBody:"Я подтвержу время.",toReqs:"Мои заявки",toAcc:"В кабинет",another:"Записаться ещё",
+  when:"Когда",who:"Игроки",where:"Корт",price:"Цена",statusL:"Статус",
+  reqsSub:"Заявки, отправленные из этого браузера. Отменить можно, пока заявка ждёт подтверждения.",upcoming:"Предстоящие",past:"Прошедшие",cancelReq:"Отменить заявку",sure:"Да, отменить",emptyReqs:"Заявок пока нет",
+  st_pending:"Ждёт подтверждения",st_accepted:"Время принято, корт ещё не забронирован",st_confirmed:"Подтверждено",st_unavailable:"Недоступно",st_cancelled:"Отменено",
+  prices:"Цены, €",dayB:"День",transB:"Переходный",eveB:"Вечер",p1:"1 игр.",p23:"2–3",p4:"4",h90:"1 ч 30",h60:"1 ч (1–2 игр.)",
+  pDesc:"День — будни до 17:00 и выходные. Переходный — начало до 17:00, конец после. Вечер — будни с 17:00.",
+  pl:n=>n===1?"1 игрок":n+" игрока",h:"ч",min:"мин",
+  demo:"Смотрите приложение глазами:",rGuest:"Гость",rClient:"Постоянный клиент",rAdmin:"Тренер",logout:"Выйти",reset:"Сбросить демо",resetDone:"Демо сброшено",
+  regularQ:"Вы постоянный клиент?",login:"Войти",bookingAs:"Запись на имя",
+  loginTitle:"Вход для клиентов",phone:"Телефон",getCode:"Получить код",orTg:"Войти через Telegram",codeSent:"Код отправлен на {p} по SMS и в Telegram",code:"Код",codeHint:"Демо: любой код из 4 цифр",codeErr:"Введите 4 цифры",
+  pinTitle:"Вход тренера",pin:"PIN",pinHint:"Демо PIN: 1234",pinErr:"Неверный PIN",
+  hi:"Привет, {n}",since:"Клиент с {d}",debt:"К оплате",noDebt:"Всё оплачено",payNow:"Оплатить",
+  payTitle:"Как оплатить",cash:"Наличные",cashD:"На корте, тренеру",bizumD:"На номер тренера",monoD:"Банка monobank",copy:"Копировать",copied:"Скопировано",
+  iPaid:"Я оплатил(а)",iPaidQ:"Как вы оплатили?",claimSent:"Отметили. Тренер подтвердит оплату.",paid:"Оплачено",unpaid:"Не оплачено",claimed:"Отмечено · {m} · ждёт подтверждения",
+  myBookings:"Мои занятия",statsTitle:"Статистика",thisMonth:"Этот месяц",allTime:"Всего",lessons:"занятий",hours:"ч",streak:"Серия",weeks:"недель подряд",
+  favCourt:"Любимый корт",favTime:"Любимое время",spent:"Потрачено за месяц",byMonth:"Занятия по месяцам",notesTitle:"Заметки тренера",nextGoal:"ещё {n} до {g} занятий",
+  proposal:"Тренер предлагает другое время",accept:"Подходит",decline:"Не подходит",
+  queueSub:"Новые заявки и принятое время, для которого нужно забронировать корт.",newReqs:"Новые",needCourt:"Время принято · нужно забронировать корт",
+  confirm:"Подтвердить",reject:"Отклонить",propose:"Предложить другое",courtBooked:"Корт забронирован",proposed:"Предложено: {x}",
+  guestTag:"Гость",regularTag:"Постоянный",emptyQueue:"Новых заявок нет",pickNew:"Выберите новое время",
+  incomeWeek:"Доход · неделя",incomeMonth:"Доход · месяц",byMethod:"Месяц по способам",debtors:"Должники",noDebtors:"Долгов нет",
+  toVerify:"Отметили оплату",sessions:"Занятия за 30 дней",confirmPay:"Подтвердить оплату",
+  sessionsN:"занятий",lastVisit:"Последнее",history:"История",debtL:"Долг",
+  addSlot:"+ Добавить окно",slotTitle:"Новое свободное окно",date:"Дата",from2:"С",windowLen:"Длина окна",club:"Клуб",courtNo:"Корт №",save:"Сохранить окно",
+  slotAdded:"Окно добавлено",slotClash:"Пересекается с занятием или с этим же кортом",slotPast:"Это время уже прошло",slotLate:"Окно заканчивается после 22:00",
+  removeSlot:"Убрать окно",slotRemoved:"Окно убрано",freeSlot:"Свободное окно",adminHint:"Кликните по пустому месту календаря, чтобы добавить окно на этот день и время.",
+  n1:"Хорошая бандеха. Дальше — выход со стенки.",n2:"Слева с лёта стало твёрже. 10 минут разминки перед занятием.",n3:"Подача: ниже точка удара.",
+  n4:"Отличная игра. Работаем над виборой.",n5:"У сетки — на шаг дальше.",n6:"Защитная свеча заметно лучше."},
+ uk:{sub:"Тренування з паделу · Валенсія",tabBook:"Записатися",tabReqs:"Мої заявки",tabAccount:"Кабінет",tabCal:"Календар",tabQueue:"Заявки",tabPay:"Оплати",tabClients:"Клієнти",
+  today:"Сьогодні",tomorrow:"Завтра",wk2:"Наступний",free:"Вільно",from:"від",noFree:"Зайнято",pastUntil:"До {t} — вже минуло",
+  xirDay:"День Xirivella: сьогодні всі вільні вікна на Xirivella",pickHint:"Натисніть на зелену смугу — з'явиться блок тренування. Потягніть його, щоб обрати час. Ціна: 1 гравець, корт включено.",freeL:"Вільно",bookAt:"Записатися на {t}",durNoFit:"{d} не вміщується в це вікно — обрано {n}",dragHint:"тягніть або тисніть −30 / +30",
+  pickHintA:"Натисніть на вікно, щоб прибрати його. «+ Додати вікно» — відкрити нове.",short:"лише 1 год",
+  dayFull:"Цей день зайнятий",dayFullSub:"Оберіть інший день у стрічці вгорі.",dayOver:"На сьогодні час скінчився",
+  legend:"Позначення",one:"One Pádel",xir:"Xirivella",urb:"Urbanization",upv:"UPV",entreno:"Тренування",busy:"Зайнято",request:"Заявка",mine:"Ваше заняття",
+  howTitle:"Як записатися",how1:"Оберіть день угорі.",how2:"Клацніть на зелену смугу й перетягніть блок на потрібний час.",how3:"Залиште ім'я та контакт і надішліть. Я підтверджу час.",
+  formTitle:"Заявка на тренування",name:"Ваше ім'я",namePh:"Ім'я та прізвище",nameErr:"Впишіть ім'я",contact:"Телефон або Telegram",contactPh:"+34 600 000 000 або @нік",contactErr:"Залиште телефон або Telegram",
+  players:"Гравці",justMe:"Лише я",rackets:"Ракетки в оренду",none:"Ні",start:"Час початку",duration:"Тривалість",comment:"Коментар",optional:"необов'язково",
+  commentPh:"Рівень, з ким прийдете…",total:"Разом · корт включено",send:"Надіслати заявку",seePrices:"Ціни",close:"Закрити",
+  oneHourRule:"1 год — лише для 1–2 гравців",need90:"Для 3–4 гравців потрібно 1 год 30 або 2 год. Оберіть інший час.",noRoom:"Не вміщується: вільно до {t}",
+  racketsNote:"1 ракетка безкоштовно · 2 — 3 € · 3–4 — 5 €",racketsFee:"ракетки",pista:"корт",courtL:"Корт",courtSet:"Корт бронює тренер",sameTime:"{n} вільні корти в цей час",
+  sentTitle:"Заявку надіслано",sentBody:"Я підтверджу час.",toReqs:"Мої заявки",toAcc:"До кабінету",another:"Записатися ще",
+  when:"Коли",who:"Гравці",where:"Корт",price:"Ціна",statusL:"Статус",
+  reqsSub:"Заявки, надіслані з цього браузера. Скасувати можна, поки заявка очікує підтвердження.",upcoming:"Майбутні",past:"Минулі",cancelReq:"Скасувати заявку",sure:"Так, скасувати",emptyReqs:"Заявок поки немає",
+  st_pending:"Очікує підтвердження",st_accepted:"Час прийнято, корт ще не заброньовано",st_confirmed:"Підтверджено",st_unavailable:"Недоступно",st_cancelled:"Скасовано",
+  prices:"Ціни, €",dayB:"День",transB:"Перехідний",eveB:"Вечір",p1:"1 гр.",p23:"2–3",p4:"4",h90:"1 год 30",h60:"1 год (1–2 гр.)",
+  pDesc:"День — будні до 17:00 і вихідні. Перехідний — початок до 17:00, кінець після. Вечір — будні з 17:00.",
+  pl:n=>n===1?"1 гравець":n+" гравці",h:"год",min:"хв",
+  demo:"Дивіться застосунок очима:",rGuest:"Гість",rClient:"Постійний клієнт",rAdmin:"Тренер",logout:"Вийти",reset:"Скинути демо",resetDone:"Демо скинуто",
+  regularQ:"Ви постійний клієнт?",login:"Увійти",bookingAs:"Запис на ім'я",
+  loginTitle:"Вхід для клієнтів",phone:"Телефон",getCode:"Отримати код",orTg:"Увійти через Telegram",codeSent:"Код надіслано на {p} через SMS і Telegram",code:"Код",codeHint:"Демо: будь-який код із 4 цифр",codeErr:"Введіть 4 цифри",
+  pinTitle:"Вхід тренера",pin:"PIN",pinHint:"Демо PIN: 1234",pinErr:"Невірний PIN",
+  hi:"Привіт, {n}",since:"Клієнт з {d}",debt:"До сплати",noDebt:"Усе сплачено",payNow:"Оплатити",
+  payTitle:"Як оплатити",cash:"Готівка",cashD:"На корті, тренеру",bizumD:"На номер тренера",monoD:"Банка monobank",copy:"Копіювати",copied:"Скопійовано",
+  iPaid:"Я оплатив(ла)",iPaidQ:"Як ви оплатили?",claimSent:"Відмічено. Тренер підтвердить оплату.",paid:"Оплачено",unpaid:"Не оплачено",claimed:"Відмічено · {m} · чекає підтвердження",
+  myBookings:"Мої заняття",statsTitle:"Статистика",thisMonth:"Цей місяць",allTime:"Усього",lessons:"занять",hours:"год",streak:"Серія",weeks:"тижнів поспіль",
+  favCourt:"Улюблений корт",favTime:"Улюблений час",spent:"Витрачено за місяць",byMonth:"Заняття по місяцях",notesTitle:"Нотатки тренера",nextGoal:"ще {n} до {g} занять",
+  proposal:"Тренер пропонує інший час",accept:"Підходить",decline:"Не підходить",
+  queueSub:"Нові заявки і прийнятий час, для якого треба забронювати корт.",newReqs:"Нові",needCourt:"Час прийнято · треба забронювати корт",
+  confirm:"Підтвердити",reject:"Відхилити",propose:"Запропонувати інше",courtBooked:"Корт заброньовано",proposed:"Запропоновано: {x}",
+  guestTag:"Гість",regularTag:"Постійний",emptyQueue:"Нових заявок немає",pickNew:"Оберіть новий час",
+  incomeWeek:"Дохід · тиждень",incomeMonth:"Дохід · місяць",byMethod:"Місяць за способами",debtors:"Боржники",noDebtors:"Боргів немає",
+  toVerify:"Відмітили оплату",sessions:"Заняття за 30 днів",confirmPay:"Підтвердити оплату",
+  sessionsN:"занять",lastVisit:"Останнє",history:"Історія",debtL:"Борг",
+  addSlot:"+ Додати вікно",slotTitle:"Нове вільне вікно",date:"Дата",from2:"З",windowLen:"Довжина вікна",club:"Клуб",courtNo:"Корт №",save:"Зберегти вікно",
+  slotAdded:"Вікно додано",slotClash:"Перетинається із заняттям або з цим самим кортом",slotPast:"Цей час уже минув",slotLate:"Вікно закінчується після 22:00",
+  removeSlot:"Прибрати вікно",slotRemoved:"Вікно прибрано",freeSlot:"Вільне вікно",adminHint:"Клацніть на порожнє місце календаря, щоб додати вікно на цей день і час.",
+  n1:"Гарна бандеха. Далі — вихід зі стінки.",n2:"Зліва з льоту стало твердіше. 10 хвилин розминки перед заняттям.",n3:"Подача: нижче точка удару.",
+  n4:"Чудова гра. Працюємо над віборою.",n5:"Біля сітки — на крок далі.",n6:"Захисна свічка помітно краща."},
+ en:{sub:"Padel lessons · Valencia",tabBook:"Book",tabReqs:"My requests",tabAccount:"My account",tabCal:"Calendar",tabQueue:"Requests",tabPay:"Payments",tabClients:"Clients",
+  today:"Today",tomorrow:"Tomorrow",wk2:"Next week",free:"Free",from:"from",noFree:"Full",pastUntil:"Before {t} — already passed",
+  xirDay:"Xirivella day: all free times today are at Xirivella",pickHint:"Tap the green strip to place your lesson, then drag it to choose the time. Price: 1 player, court included.",freeL:"Free",bookAt:"Book at {t}",durNoFit:"{d} doesn't fit this slot — picked {n}",dragHint:"drag or use −30 / +30",
+  pickHintA:"Tap a slot to remove it. Use “+ Add slot” to open a new one.",short:"1 h only",
+  dayFull:"This day is fully booked",dayFullSub:"Pick another day in the strip above.",dayOver:"No more times today",
+  legend:"Legend",one:"One Pádel",xir:"Xirivella",urb:"Urbanization",upv:"UPV",entreno:"Training",busy:"Busy",request:"Request",mine:"Your lesson",
+  howTitle:"How to book",how1:"Pick a day above.",how2:"Click the green strip and drag the block to the time you want.",how3:"Leave your name and contact and send. I'll confirm the time.",
+  formTitle:"Request a lesson",name:"Your name",namePh:"First and last name",nameErr:"Enter your name",contact:"Phone or Telegram",contactPh:"+34 600 000 000 or @username",contactErr:"Leave a phone or Telegram",
+  players:"Players",justMe:"Just me",rackets:"Rental rackets",none:"None",start:"Start time",duration:"Duration",comment:"Comment",optional:"optional",
+  commentPh:"Your level, who you're coming with…",total:"Total · court included",send:"Send request",seePrices:"See prices",close:"Close",
+  oneHourRule:"1 h is only for 1–2 players",need90:"3–4 players need 1 h 30 or 2 h. Pick another time.",noRoom:"Doesn't fit: free until {t}",
+  racketsNote:"1 racket free · 2 — €3 · 3–4 — €5",racketsFee:"rackets",pista:"Court",courtL:"Court",courtSet:"The coach books the court",sameTime:"{n} courts free at the same time",
+  sentTitle:"Request sent",sentBody:"I will confirm the time.",toReqs:"See my requests",toAcc:"Go to my account",another:"Book another",
+  when:"When",who:"Players",where:"Court",price:"Price",statusL:"Status",
+  reqsSub:"Requests sent from this browser. You can cancel while a request is awaiting confirmation.",upcoming:"Upcoming",past:"Past",cancelReq:"Cancel request",sure:"Yes, cancel",emptyReqs:"No requests yet",
+  st_pending:"Awaiting confirmation",st_accepted:"Time accepted, court not booked yet",st_confirmed:"Confirmed",st_unavailable:"Unavailable",st_cancelled:"Cancelled",
+  prices:"Prices, €",dayB:"Day",transB:"Crossover",eveB:"Evening",p1:"1 pl.",p23:"2–3",p4:"4",h90:"1 h 30",h60:"1 h (1–2 pl.)",
+  pDesc:"Day — weekdays until 17:00 and weekends. Crossover — starts before 17:00, ends after. Evening — weekdays from 17:00.",
+  pl:n=>n===1?"1 player":n+" players",h:"h",min:"min",
+  demo:"See the app through the eyes of:",rGuest:"Guest",rClient:"Regular client",rAdmin:"Coach",logout:"Log out",reset:"Reset demo",resetDone:"Demo reset",
+  regularQ:"Regular client?",login:"Log in",bookingAs:"Booking as",
+  loginTitle:"Client login",phone:"Phone",getCode:"Get code",orTg:"Log in with Telegram",codeSent:"Code sent to {p} by SMS and Telegram",code:"Code",codeHint:"Demo: any 4-digit code",codeErr:"Enter 4 digits",
+  pinTitle:"Coach access",pin:"PIN",pinHint:"Demo PIN: 1234",pinErr:"Wrong PIN",
+  hi:"Hi, {n}",since:"Client since {d}",debt:"To pay",noDebt:"All paid",payNow:"Pay",
+  payTitle:"How to pay",cash:"Cash",cashD:"At the court, to the coach",bizumD:"To the coach's number",monoD:"monobank jar",copy:"Copy",copied:"Copied",
+  iPaid:"I've paid",iPaidQ:"How did you pay?",claimSent:"Noted. The coach will confirm it.",paid:"Paid",unpaid:"Not paid",claimed:"Marked · {m} · awaiting check",
+  myBookings:"My lessons",statsTitle:"Stats",thisMonth:"This month",allTime:"All time",lessons:"lessons",hours:"h",streak:"Streak",weeks:"weeks in a row",
+  favCourt:"Favourite court",favTime:"Favourite time",spent:"Spent this month",byMonth:"Lessons per month",notesTitle:"Coach notes",nextGoal:"{n} more to {g} lessons",
+  proposal:"The coach suggests another time",accept:"Works for me",decline:"Doesn't work",
+  queueSub:"New requests and accepted times that still need a court.",newReqs:"New",needCourt:"Time accepted · court to book",
+  confirm:"Confirm",reject:"Decline",propose:"Suggest another time",courtBooked:"Court booked",proposed:"Suggested: {x}",
+  guestTag:"Guest",regularTag:"Regular",emptyQueue:"No pending requests",pickNew:"Pick the new time",
+  incomeWeek:"Income · week",incomeMonth:"Income · month",byMethod:"This month by method",debtors:"Owing",noDebtors:"Nobody owes",
+  toVerify:"Say they've paid",sessions:"Lessons in the last 30 days",confirmPay:"Confirm payment",
+  sessionsN:"lessons",lastVisit:"Last lesson",history:"History",debtL:"Owes",
+  addSlot:"+ Add slot",slotTitle:"New free slot",date:"Date",from2:"From",windowLen:"Slot length",club:"Club",courtNo:"Court no.",save:"Save slot",
+  slotAdded:"Slot added",slotClash:"Clashes with a lesson or the same court",slotPast:"That time has passed",slotLate:"The slot ends after 22:00",
+  removeSlot:"Remove slot",slotRemoved:"Slot removed",freeSlot:"Free slot",adminHint:"Click an empty spot in the calendar to add a slot on that day and time.",
+  n1:"Good bandeja. Next: back-wall exit.",n2:"Backhand volley is firmer. 10 min warm-up before class.",n3:"Serve: lower contact point.",
+  n4:"Great match. Working on the víbora.",n5:"At the net, one step further back.",n6:"Defensive lob much better."}
+};
+
+const T2 = {
+ es:{clubName:"Nombre del club",tabClubs:"Clubes",clubsTitle:"Clubes y pistas",clubsSub:"Lo que ven los clientes en cada clase: nombre, dirección y mapa.",address:"Dirección",mapsLink:"Enlace de Google Maps",courtsN:"Número de pistas",
+  addrTbd:"Dirección por confirmar",directions:"Cómo llegar",copyAddr:"Copiar dirección",addCal:"Añadir al calendario",saved:"Guardado",saveClub:"Guardar club",clubs:"Clubes",lesson:"Clase de pádel"},
+ ru:{clubName:"Название клуба",tabClubs:"Клубы",clubsTitle:"Клубы и корты",clubsSub:"Это клиенты видят в каждой записи: название, адрес и карту.",address:"Адрес",mapsLink:"Ссылка Google Maps",courtsN:"Количество кортов",
+  addrTbd:"Адрес уточняется",directions:"Как добраться",copyAddr:"Скопировать адрес",addCal:"В календарь",saved:"Сохранено",saveClub:"Сохранить клуб",clubs:"Клубы",lesson:"Тренировка по паделу"},
+ uk:{clubName:"Назва клубу",tabClubs:"Клуби",clubsTitle:"Клуби та корти",clubsSub:"Це клієнти бачать у кожному записі: назву, адресу й мапу.",address:"Адреса",mapsLink:"Посилання Google Maps",courtsN:"Кількість кортів",
+  addrTbd:"Адреса уточнюється",directions:"Як дістатися",copyAddr:"Скопіювати адресу",addCal:"У календар",saved:"Збережено",saveClub:"Зберегти клуб",clubs:"Клуби",lesson:"Тренування з паделу"},
+ en:{clubName:"Club name",tabClubs:"Clubs",clubsTitle:"Clubs and courts",clubsSub:"What clients see in every booking: name, address and map.",address:"Address",mapsLink:"Google Maps link",courtsN:"Number of courts",
+  addrTbd:"Address to be confirmed",directions:"Directions",copyAddr:"Copy address",addCal:"Add to calendar",saved:"Saved",saveClub:"Save club",clubs:"Clubs",lesson:"Padel lesson"}
+};
+Object.keys(T).forEach(l=>Object.assign(T[l],T2[l]));
+const LOC = {es:"es-ES",ru:"ru-RU",uk:"uk-UA",en:"en-GB"};
+const LS = { get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
+let lang = LS.get("pkA-lang","es");
+const t = k => (T[lang][k] ?? T.en[k] ?? k);
+
+/* ================= helpers ================= */
+const DAY0=480, DAY1=1320; // 08:00–22:00
+const pad = n => String(n).padStart(2,"0");
+const hm = m => pad(Math.floor(m/60))+":"+pad(m%60);
+const durTxt = m => { const h=Math.floor(m/60), r=m%60; return (h? h+" "+t("h"):"")+(r? (h?" ":"")+r+(h?"":" "+t("min")):""); };
+const sod = d => { const x=new Date(d); x.setHours(0,0,0,0); return x; };
+const key = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fmt = (d,o) => new Intl.DateTimeFormat(LOC[lang],o).format(d);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cc = type => `--cc:var(--c-${type})`;
+const dOf = k => new Date(k+"T00:00:00");
+const dshort = d => fmt(d,{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+const eur = n => n+" €";
+
+/* ================= PRICES — все цены здесь, €, корт включён ================= */
+// TODO 2h: временные цены — для 3–4 игроков (2 ч) цена не утверждена
+const PRICES = {
+  60:  { day:40, trans:45, eve:50 },                                // 1 ч — только 1–2 игрока, одна цена
+  90:  { day:[55,60,64], trans:[60,65,69], eve:[65,70,74] },        // 1 ч 30 — [1 игрок, 2–3, 4]
+  // 2 ч — [1–2 игрока, 3, 4]. 1–2 игрока: цена 1 ч × 2 (утверждено владельцем).
+  // TODO 2h 3–4 игрока: уточнить у владельца (временно 1 ч 30 × 4/3)
+  120: { day:[80,80,85], trans:[90,87,92], eve:[100,93,99] },
+  rackets: { 0:0, 1:0, 2:3, 3:5, 4:5 }                              // 1 ракетка бесплатно, 2 — 3 €, 3–4 — 5 €
+};
+const DURS=[60,90,120];
+// день (будни до 17:00 и выходные) / переходный (начало до 17:00, конец после) / вечер (будни с 17:00)
+function band(date,start,dur){ const dow=date.getDay(); if(dow===0||dow===6) return "day"; const end=start+dur;
+  if(end<=1020) return "day"; if(start<1020) return "trans"; return "eve"; }
+function lessonPrice(date,start,dur,players){ const b=band(date,start,dur);
+  if(dur===60) return players<=2 ? PRICES[60][b] : null;
+  if(dur===120) return PRICES[120][b][players<=2?0:players===3?1:2];
+  return PRICES[90][b][players===1?0:players<=3?1:2]; }
+const racketFee = r => PRICES.rackets[r]||0;
+const durOk = (dur,players,room) => room>=dur && (dur!==60 || players<=2);
+
+/* ================= CLUBS — клуб + номер корта ================= */
+const CLUBS = {
+  one:{ id:"one", name:"One Pádel Valencia", short:"One",
+        address:"Valencia",                                   // TODO точный адрес
+        lat:39.5188506, lng:-0.458703,
+        mapsUrl:"https://maps.app.goo.gl/6i9gtyxjGJDViWPz5", courts:8 },
+  xir:{ id:"xir", name:"Vest Club Xirivella", short:"Xiri",
+        address:"Carrer dels Encordadors, 28, 46950 Xirivella, Valencia",
+        mapsUrl:"https://maps.app.goo.gl/6BTgGsr3rxn99PmZA", courts:6 },
+  urb:{ id:"urb", name:"Urbanization", short:"Urban",
+        address:"",                                           // TODO адрес от владельца
+        mapsUrl:"https://www.google.com/maps/search/?api=1&query=Urbanization+padel+Valencia", courts:2 },
+};
+const CLUB_IDS=["one","xir","urb"];
+const club = v => ({...CLUBS[v], ...(db.clubs[v]||{})});           // admin edits override the constant
+const courtName = c => club(c.v).name+" · "+t("pista")+" "+c.p;
+const courtShort = c => club(c.v).short+" · "+c.p;
+const addrOf = v => club(v).address || "";
+const mapEmbed = v => { const k=club(v); if(k.address && k.address!=="Valencia") return `https://maps.google.com/maps?q=${encodeURIComponent(k.address)}&z=16&output=embed`;
+  if(k.lat) return `https://maps.google.com/maps?q=${k.lat},${k.lng}&z=16&output=embed`; return ""; };
+
+/* ================= clients ================= */
+const ME="c1";
+const CLIENTS=[
+  {id:"c1",name:"Marta Ruiz",phone:"+34 612 345 678",tg:"@martaruiz",since:"2025-03-01"},
+  {id:"c2",name:"Javier López",phone:"+34 655 120 334",since:"2025-09-01"},
+  {id:"c3",name:"Olena Kovalenko",phone:"+34 699 410 552",tg:"@olenak",since:"2025-06-01"},
+  {id:"c4",name:"Dmitri Sokolov",phone:"+34 622 908 117",since:"2026-01-01"},
+  {id:"c5",name:"Lucía Martín",phone:"+34 611 765 002",since:"2026-04-01"},
+  {id:"c6",name:"Tom Becker",phone:"+49 151 2233 4455",tg:"@tombecker",since:"2026-07-01"},
+];
+const COACH={bizum:"+34 611 22 33 44", mono:"https://send.monobank.ua/jar/PadelKrat"}; // моки
+
+/* ================= calendar base (2 weeks, deterministic) ================= */
+const today = sod(new Date());
+const dayAt = off => { const d=new Date(today); d.setDate(today.getDate()+off); return d; };
+function rng(seed){ let a=0; for(const c of seed) a=(a*31+c.charCodeAt(0))|0; return ()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}; }
+const days=[];
+for(let i=0;i<14;i++){ const d=dayAt(i); days.push({date:d,key:key(d),i,events:[],base:[],wins:[],xir:false}); }
+const xirIdx = (days.find(d=>d.i>=1 && d.date.getDay()===4) || days[2]).i;
+const fullIdx = (days.find(d=>d.i>=8 && d.date.getDay()===2) || days[9]).i;
+days[xirIdx].xir = true;
+function gapsOf(evs){ const g=[]; let cur=DAY0; evs.forEach(x=>{ if(x.s>cur) g.push({s:cur,e:x.s}); cur=Math.max(cur,x.e); }); if(DAY1>cur) g.push({s:cur,e:DAY1}); return g; }
+const winId = (dk,s,e,c) => `${dk}|${s}|${e}|${c.v}|${c.p}`;
+days.forEach(d=>{
+  const r=rng(d.key+"padelkrat"), dow=d.date.getDay(), wknd=dow===0||dow===6, pick=a=>a[Math.floor(r()*a.length)];
+  const n = d.i===fullIdx ? 12 : wknd ? 1+Math.floor(r()*2) : 2+Math.floor(r()*3);
+  const types = d.xir ? ["xir","entreno","busy"] : ["one","one","urb","xir","upv","entreno","busy"];
+  for(let tries=0; tries<80 && d.events.length<n; tries++){
+    const dur=pick([60,90,90,120]), s=DAY0+30*Math.floor(r()*((DAY1-dur-DAY0)/30+1)), e=s+dur;
+    if(d.events.some(x=>s<x.e && e>x.s)) continue;
+    d.events.push({s,e,type:pick(types)});
+  }
+  d.events.sort((a,b)=>a.s-b.s);
+  if(d.i===fullIdx){ gapsOf(d.events).forEach(g=>d.events.push({...g,type:"busy"})); d.events.sort((a,b)=>a.s-b.s); return; }
+  let overlapDone=false;
+  gapsOf(d.events).forEach(g=>{
+    if(g.e-g.s<60) return;
+    const v = d.xir ? "xir" : pick(["one","one","urb","xir"]), c1={v,p:1+Math.floor(r()*CLUBS[v].courts)};
+    d.base.push({s:g.s,e:g.e,c:c1});
+    const len=g.e-g.s;
+    if(len>=120 && (r()<0.5 || (!overlapDone && d.i<=2))){            // a second court free at the same hour
+      const sub=Math.min(len,60+30*Math.floor(r()*4)), s=g.s+30*Math.floor(r()*((len-sub)/30+1));
+      const v2 = d.xir ? "xir" : pick(["one","urb","xir"]); let p2=1+Math.floor(r()*CLUBS[v2].courts);
+      if(v2===v && p2===c1.p) p2=p2%CLUBS[v2].courts+1;
+      d.base.push({s,e:s+sub,c:{v:v2,p:p2}}); overlapDone=true;
+    }
+  });
+  d.base.forEach(w=>w.id=winId(d.key,w.s,w.e,w.c));
+});
+
+/* ================= shared state (all roles see the same db) ================= */
+const DBV=6;
+const db = {reqs:[], added:[], removed:[], clubs:{}};
+const ACTIVE=new Set(["pending","accepted","confirmed"]);
+function applyDeltas(){ days.forEach(d=>{ d.wins = d.base.filter(w=>!db.removed.includes(w.id)).concat(db.added.filter(a=>a.date===d.key)); }); }
+function saveDb(){ LS.set("pkA-db",{v:DBV,day:key(today),reqs:db.reqs,added:db.added,removed:db.removed,clubs:db.clubs}); }
+function nowMin(){ const n=new Date(); return n.getHours()*60+n.getMinutes(); }
+function cutoff(d){ if(d.i>0) return DAY0; return Math.max(DAY0, Math.ceil(nowMin()/30)*30); }
+const blocks = d => db.reqs.filter(r=>r.date===d.key && ACTIVE.has(r.status)).map(r=>({s:r.start,e:r.start+r.dur}));
+function windows(d){
+  const cut=cutoff(d), bl=blocks(d), out=[];
+  d.wins.forEach(w=>{
+    let segs=[{s:Math.max(w.s,cut),e:w.e}];
+    bl.forEach(o=>{ segs=segs.flatMap(sg=> (o.e<=sg.s||o.s>=sg.e) ? [sg] : [{s:sg.s,e:o.s},{s:o.e,e:sg.e}]); });
+    segs.forEach((sg,k)=>{ if(sg.e-sg.s>=60) out.push({s:sg.s,e:sg.e,c:w.c,wid:w.id,id:w.id+"#"+k}); });
+  });
+  return out.sort((a,b)=>a.s-b.s||a.e-b.e);
+}
+function clusters(ws){ const out=[]; ws.forEach(w=>{ const l=out[out.length-1]; if(l && w.s<l.e){ l.items.push(w); l.e=Math.max(l.e,w.e); } else out.push({s:w.s,e:w.e,items:[w]}); }); return out; }
+const starts = w => { const a=[]; for(let s=w.s; s+60<=w.e; s+=30) a.push(s); return a; };
+const freeMinutes = d => clusters(windows(d)).reduce((a,c)=>a+(c.e-c.s),0);
+const chipPrice = (d,w,s) => { const dur=w.e-s>=90?90:60; return {dur,p:lessonPrice(d.date,s,dur,1)}; };
+
+/* ---- mock requests: history + upcoming placed inside real windows ---- */
+function genReqs(){
+  db.reqs=[]; let n=0; const R=rng("history"+key(today)), pick=a=>a[Math.floor(R()*a.length)];
+  const mk=(o)=>{ const q={id:"r"+(++n),players:1,rackets:0,comment:"",paid:false,method:null,claimed:null,note:null,proposal:null,...o};
+    q.price=lessonPrice(dOf(q.date),q.start,q.dur,q.players)+racketFee(q.rackets); db.reqs.push(q); };
+  CLIENTS.forEach(c=>{
+    const isMe=c.id===ME, cnt=isMe?36:5+Math.floor(R()*10), offs=[];
+    for(let k=0;k<cnt;k++) offs.push(isMe ? -(1+k*5+Math.floor(R()*3)) : -(1+Math.floor(R()*170)));
+    if(today.getDate()>2 && !isMe) offs.push(-(1+Math.floor(R()*(today.getDate()-1))));
+    offs.forEach((off,k)=>{
+      const dur=pick([60,90,90,90,120]), players=dur===60?1+Math.floor(R()*2):1+Math.floor(R()*4);
+      const v=pick(["one","one","xir","urb"]), st=R()<0.07?"cancelled":"confirmed";
+      const recent=off>-21, paid = st==="confirmed" && !(recent && R()<(isMe?0:0.4));
+      mk({clientId:c.id,date:key(dayAt(off)),start:pick([540,600,660,1050,1080,1140]),dur,players,rackets:R()<0.3?2:0,
+        c:{v,p:1+Math.floor(R()*CLUBS[v].courts)},status:st,courtBooked:st==="confirmed",paid,method:paid?pick(["cash","cash","bizum","mono"]):null,
+        note: isMe && st==="confirmed" && R()<0.4 ? pick(["n1","n2","n3","n4","n5","n6"]) : null});
+    });
+  });
+  // Marta: two recent unpaid → debt; one cancelled
+  const mine=db.reqs.filter(r=>r.clientId===ME && r.status==="confirmed").sort((a,b)=>b.date.localeCompare(a.date));
+  mine.slice(0,2).forEach(r=>{ r.paid=false; r.method=null; });
+  mine[3].status="cancelled";
+  const place=(off,dur,o)=>{ const d=days[off]; if(!d) return; const w=windows(d).find(w=>w.e-w.s>=dur+(o.status==="pending"?0:0)); if(!w) return;
+    const start=(w.e-w.s>=dur+30)?w.s+30:w.s; mk({date:d.key,start,dur,c:w.c,...o}); };
+  // Marta upcoming: all 5 statuses across upcoming/past
+  place(1,60,{clientId:ME,players:1,status:"confirmed",courtBooked:true});
+  place(2,90,{clientId:ME,players:2,status:"pending"});
+  place(4,90,{clientId:ME,players:2,rackets:2,status:"accepted"});
+  place(5,120,{clientId:ME,players:2,status:"confirmed",courtBooked:true,paid:true,method:"bizum"});
+  place(6,90,{clientId:ME,players:4,status:"unavailable"});
+  // this browser as guest: all 5 statuses
+  const G={local:true,guest:{name:"Ana",contact:"@ana_padel"}};
+  place(3,90,{...G,status:"pending"});
+  place(5,90,{...G,players:2,status:"accepted"});
+  place(2,60,{...G,status:"confirmed",courtBooked:true});
+  place(6,90,{...G,players:3,status:"unavailable"});
+  mk({...G,date:key(dayAt(-3)),start:1080,dur:90,players:1,c:{v:"xir",p:2},status:"cancelled"});
+  // other people → admin queue
+  place(1,90,{clientId:"c2",players:2,status:"pending",comment:"Nivel medio, venimos dos amigos"});
+  place(3,90,{guest:{name:"Pablo Ferrer",contact:"+34 633 410 220"},players:1,status:"pending",comment:"Primera vez"});
+  place(2,120,{clientId:"c3",players:4,status:"accepted"});
+  place(4,90,{clientId:"c4",players:2,status:"confirmed",courtBooked:true});
+  // one client says they paid → admin verifies
+  const unpaidOther=db.reqs.find(r=>r.clientId && r.clientId!==ME && r.status==="confirmed" && !r.paid && dOf(r.date)<today);
+  if(unpaidOther) unpaidOther.claimed="bizum";
+}
+function loadDb(){
+  const s=LS.get("pkA-db",null);
+  if(s && s.v===DBV && s.day===key(today)){ db.reqs=s.reqs; db.added=s.added||[]; db.removed=s.removed||[]; db.clubs=s.clubs||{}; applyDeltas(); return; }
+  db.added=[]; db.removed=[]; db.clubs={}; applyDeltas(); genReqs(); saveDb();
+}
+loadDb();
+
+/* ================= roles ================= */
+let auth = LS.get("pkA-auth",{client:false,admin:false});
+let role = LS.get("pkA-role","guest"); if(!auth[role] && role!=="guest") role="guest";
+const isMine = r => role==="guest" ? !!r.local : role==="client" ? r.clientId===ME : false;
+const personOf = r => r.clientId ? CLIENTS.find(c=>c.id===r.clientId) : {name:r.guest?.name||"—",phone:r.guest?.contact||"",guest:true};
+const ROLE_TABS = { guest:[["book","tabBook"],["reqs","tabReqs"]], client:[["book","tabBook"],["acc","tabAccount"]],
+  admin:[["book","tabCal"],["queue","tabQueue"],["pay","tabPay"],["clients","tabClients"],["clubs","tabClubs"]] };
+const ICON = {
+  book:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>`,
+  reqs:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>`,
+  acc:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
+  queue:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H8l-4 4z"/></svg>`,
+  pay:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 6.5A7 7 0 1 0 17 17.5M3.5 10.5h9M3.5 13.5h9"/></svg>`,
+  clients:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.8 5"/></svg>`,
+  clubs:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+};
+const X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+
+/* ================= ui state ================= */
+let sel=0, view="book", form=null, armed=null, armTimer=null, sheetMode=null, after=null, openClient=null;
+
+/* ================= small ui helpers ================= */
+const toastEl=document.getElementById("toast"); let toastT=null;
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove("on"),1800); }
+function copyText(s){   // works inside iframe srcdoc too: execCommand first, async Clipboard API as a backup
+  let ok=false; const ta=document.createElement("textarea"); ta.value=s; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:0;left:0;opacity:0";
+  document.body.appendChild(ta); ta.select(); try{ ok=document.execCommand("copy"); }catch(e){} ta.remove();
+  if(!ok){ try{ navigator.clipboard && navigator.clipboard.writeText(s).catch(()=>{}); }catch(e){} }
+  toast(t("copied"));
+}
+const icsEsc = s => String(s).replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
+function downloadIcs(r){
+  const d=dOf(r.date), dt=m=>`${r.date.replace(/-/g,"")}T${pad(Math.floor(m/60))}${pad(m%60)}00`, k=club(r.c.v);
+  const loc=[courtName(r.c), k.address||t("addrTbd")].join(", ");
+  const now=new Date(), stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PadelKrat//Booking//ES","CALSCALE:GREGORIAN","BEGIN:VEVENT",
+    `UID:${r.id}-${r.date}@padelkrat`,`DTSTAMP:${stamp}`,`DTSTART;TZID=Europe/Madrid:${dt(r.start)}`,`DTEND;TZID=Europe/Madrid:${dt(r.start+r.dur)}`,
+    `SUMMARY:${icsEsc(t("lesson")+" · PadelKrat")}`,`LOCATION:${icsEsc(loc)}`,`DESCRIPTION:${icsEsc(t("pl")(r.players)+" · "+eur(r.price)+" · "+k.mapsUrl)}`,`URL:${k.mapsUrl}`,
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"})), a=document.createElement("a");
+  a.href=url; a.download=`padelkrat-${r.date}-${hm(r.start).replace(":","")}.ics`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+// place block: club · court, address, directions, copy, optional map and .ics
+function placeHTML(c,{map=false,ics=null,compact=false}={}){
+  const k=club(c.v), addr=k.address, src=map && navigator.onLine!==false ? mapEmbed(c.v) : "";
+  return `<div class="place${compact?" compact":""}" style="${cc(c.v)}">
+    <div class="pl-h"><i></i><b>${esc(courtName(c))}</b></div>
+    <div class="pl-a">${addr?esc(addr):`<em>${t("addrTbd")}</em>`}</div>
+    ${src?`<iframe class="pl-map" loading="lazy" src="${esc(src)}" title="${esc(k.name)}" referrerpolicy="no-referrer-when-downgrade"></iframe>`:""}
+    <div class="pl-b"><a class="btn btn-ink sm" href="${esc(k.mapsUrl)}" target="_blank" rel="noopener">${ICON.clubs}${t("directions")}</a>
+      ${addr?`<button class="btn btn-ghost sm" data-act="copy" data-text="${esc(k.name+", "+addr)}">${t("copyAddr")}</button>`:""}
+      ${ics?`<button class="btn btn-ghost sm" data-act="ics" data-id="${ics}">${t("addCal")}</button>`:""}</div>
+  </div>`;
+}
+const mName = m => m==="cash"?t("cash"):m==="bizum"?"Bizum":"monobank";
+const payPill = r => r.paid ? `<span class="pill paidp"><i></i>${t("paid")} · ${mName(r.method)}</span>`
+  : r.claimed ? `<span class="pill pending"><i></i>${t("claimed").replace("{m}",mName(r.claimed))}</span>` : `<span class="pill unpaidp"><i></i>${t("unpaid")}</span>`;
+function centerIn(container, el, smooth){ if(!container||!el) return;     // no scrollIntoView: safe inside an iframe
+  container.scrollTo({left:Math.max(0, el.offsetLeft - container.clientWidth/2 + el.offsetWidth/2), behavior: smooth?"smooth":"auto"}); }
+
+/* ================= header: tabs + role bar ================= */
+function renderChrome(){
+  const tabs=ROLE_TABS[role]; if(!tabs.some(x=>x[0]===view)) view="book";
+  const pend=db.reqs.filter(r=>r.status==="pending").length, myPend=db.reqs.filter(r=>isMine(r)&&r.status==="pending").length;
+  const badge=v=> v==="queue"? pend : v==="reqs"? myPend : v==="acc"? (myDebt()>0? "€":0) : 0;
+  const tabHTML = tabs.map(([v,k])=>{ const b=badge(v); return `<button class="tab" role="tab" data-tab="${v}" aria-selected="${view===v}">${ICON[v]}<span>${t(k)}</span>${b?`<span class="badge">${b}</span>`:""}</button>`; }).join("");
+  const tb=document.getElementById("tabbar"); tb.innerHTML=tabHTML; tb.style.setProperty("--n",tabs.length); tb.classList.toggle("many",tabs.length>2);
+  document.getElementById("tabs-top").innerHTML=tabHTML;
+  const who = role==="client" ? `<span class="rb-who"><b>${esc(CLIENTS[0].name)}</b><button class="link sm" data-act="logout">${t("logout")}</button></span>`
+    : role==="admin" ? `<span class="rb-who"><button class="link sm" data-act="reset">${t("reset")}</button><button class="link sm" data-act="logout">${t("logout")}</button></span>`
+    : `<span class="rb-who g">${t("regularQ")} <button class="link sm" data-act="role" data-role="client">${t("login")}</button></span>`;
+  document.getElementById("rolebar").innerHTML = `<span class="rb-l">${t("demo")}</span>
+    <div class="seg rb-seg">${["guest","client","admin"].map(r=>`<button data-act="role" data-role="${r}" aria-pressed="${role===r}">${t(r==="guest"?"rGuest":r==="client"?"rClient":"rAdmin")}</button>`).join("")}</div>${who}`;
+  ["book","reqs","acc","queue","pay","clients","clubs"].forEach(v=>document.getElementById("v-"+v).hidden = v!==view);
+}
+
+/* ================= calendar ================= */
+function legendHTML(){
+  return `<span><i class="sw-free"></i>${t("free")}</span>` + CLUB_IDS.map(v=>`<span><i style="${cc(v)}"></i>${esc(club(v).name)}</span>`).join("")
+    + ["upv","entreno","busy","request","mine"].map(k=>`<span><i style="${cc(k)}"></i>${t(k)}</span>`).join("");
+}
+function clubsListHTML(){ return CLUB_IDS.map(v=>placeHTML({v,p:"1–"+club(v).courts},{compact:true}).replace(esc(t("pista")+" 1–"+club(v).courts),`${t("pista")} 1–${club(v).courts}`)).join(""); }
+function renderStrip(){
+  const el=document.getElementById("strip"); let h="";
+  days.forEach(d=>{
+    if(d.i===7) h+=`<span class="wk-sep">${t("wk2")}</span>`;
+    const fm=freeMinutes(d), cap=Math.min(1,fm/600), full=fm<60, vs=[...new Set(windows(d).map(w=>w.c.v))].sort();
+    const dw = d.i===0? t("today") : fmt(d.date,{weekday:"short"}).replace(".","");
+    h+=`<button class="day${full?" full":""}" data-day="${d.i}" aria-pressed="${d.i===sel}" aria-label="${esc(fmt(d.date,{weekday:"long",day:"numeric",month:"long"}))}${vs.length?": "+vs.map(v=>club(v).name).join(", "):""}">
+      <span class="dw">${esc(dw)}</span><span class="dn num">${d.date.getDate()}</span>
+      ${full?`<span class="cap-n">${t("noFree")}</span>`:`<span class="cap"><i style="width:${Math.round(cap*100)}%"></i></span><span class="vdots">${vs.map(v=>`<i style="${cc(v)}"></i>`).join("")}</span>`}</button>`;
+  });
+  el.innerHTML=h;
+}
+function reqEvents(d){
+  return db.reqs.filter(r=>r.date===d.key && ACTIVE.has(r.status)).map(r=>{
+    const mine=isMine(r), p=personOf(r);
+    const type = mine ? "mine" : role==="admin" ? (r.status==="confirmed" ? r.c.v : "request") : "busy";
+    const label = role==="admin" ? `${p.name.split(" ")[0]} · ${t("st_"+r.status).split(",")[0]}` : mine ? (r.status==="confirmed"?t("mine"):t("request")) : t("busy");
+    return {s:r.start,e:r.start+r.dur,type,label,c:(mine||role==="admin")?r.c:null};
+  });
+}
+const eventsFor = d => [...d.events.map(x=>({...x,label:t(role==="admin"?x.type:"busy")})), ...reqEvents(d)].sort((a,b)=>a.s-b.s);
+/* ================= calendar column: free corridors + draggable lesson block ================= */
+const SLOT=26, SLOT_M=40;                       // px per 30 min: desktop week / phone day
+let pick=null;                                  // {dayI, wid, start, dur, note}
+let drag=null, suppressClick=false;
+const pickPlayers = () => role==="client" ? ((lastMine()||{}).players||1) : 1;
+const durFits = (x,len) => len>=x && (x!==60 || pickPlayers()<=2);
+function pickWin(){ if(!pick) return null; const d=days[pick.dayI]; return d ? windows(d).find(x=>x.id===pick.wid)||null : null; }
+function validatePick(){ if(pick && (role==="admin" || !pickWin())) pick=null; if(pick){ const w=pickWin(); pick.start=Math.max(w.s,Math.min(pick.start,w.e-pick.dur)); } }
+function setPick(dI,wid,s,want){
+  const d=days[dI], w=windows(d).find(x=>x.id===wid); if(!w) return;
+  const len=w.e-w.s, req=want||(pick&&pick.dur)||90;
+  let dur=req; if(!durFits(dur,len)) dur=[90,60,120].find(x=>durFits(x,len)) || 60;
+  const note = dur!==req ? t("durNoFit").replace("{d}",durTxt(req)).replace("{n}",durTxt(dur)) : "";
+  const st = s==null ? w.s : w.s + Math.floor((s-w.s)/30)*30;
+  pick={dayI:dI,wid,start:Math.max(w.s,Math.min(st,w.e-dur)),dur,note};
+  sel=dI; renderAll();
+}
+function setPickDur(x){ const w=pickWin(); if(!w) return; const len=w.e-w.s;
+  if(!durFits(x,len)){ pick.note=t("durNoFit").replace("{d}",durTxt(x)).replace("{n}",durTxt(pick.dur)); return renderPickBar(); }
+  pick.dur=x; pick.note=""; if(pick.start+x>w.e){ pick.start=w.e-x; } renderAll(); }
+function nudge(k){ const w=pickWin(); if(!w) return; const ns=Math.max(w.s,Math.min(pick.start+30*k,w.e-pick.dur)); if(ns!==pick.start){ pick.start=ns; paintPick(); renderPickBar(); } }
+const pickPrice = () => lessonPrice(days[pick.dayI].date, pick.start, pick.dur, pickPlayers());
+function pickBlockHTML(w,slot){
+  const top=(pick.start-w.s)/30*slot, h=pick.dur/30*slot;
+  return `<div class="pick" data-pick tabindex="0" role="slider" aria-label="${hm(pick.start)}–${hm(pick.start+pick.dur)}" aria-valuemin="${w.s}" aria-valuemax="${w.e-pick.dur}" aria-valuenow="${pick.start}" style="top:${top}px;height:${h-2}px">
+    <span class="grip" aria-hidden="true"></span>
+    <div class="pk-t"><b class="num" data-pk-time>${hm(pick.start)}<i class="pk-end">–${hm(pick.start+pick.dur)}</i></b><span class="num" data-pk-price>${pickPrice()} €</span></div>
+    <div class="pk-a"><button type="button" data-nudge="-1" aria-label="−30 ${t("min")}">−30</button><button type="button" data-nudge="1" aria-label="+30 ${t("min")}">+30</button></div>
+  </div>`;
+}
+function paintPick(){ if(!pick) return; const w=pickWin(); if(!w) return;
+  document.querySelectorAll(".pick").forEach(el=>{ const slot=+el.closest(".fw2").dataset.slot;
+    el.style.top=((pick.start-w.s)/30*slot)+"px"; el.style.height=(pick.dur/30*slot-2)+"px"; el.setAttribute("aria-valuenow",pick.start);
+    el.querySelector("[data-pk-time]").innerHTML=`${hm(pick.start)}<i class="pk-end">–${hm(pick.start+pick.dur)}</i>`; el.querySelector("[data-pk-price]").textContent=pickPrice()+" €"; });
+}
+function colHTML(d,slot,cls=""){
+  const y=m=>(m-DAY0)/30*slot, cut=cutoff(d), H=(DAY1-DAY0)/30*slot, adm=role==="admin";
+  let h=`<div class="dcol ${cls}${d.i===sel?" sel":""}${adm?" adm":""}" data-col="${d.i}" style="height:${H}px;--slot:${slot}px">`;
+  if(d.i===0 && cut>DAY0) h+=`<div class="pastz" style="height:${Math.min(H,y(cut))}px"></div>`;
+  eventsFor(d).forEach(x=>{ const hh=y(x.e)-y(x.s)-2;
+    h+=`<div class="ev${x.type==="mine"?" mine":""}" style="top:${y(x.s)+1}px;height:${hh}px;${cc(x.type)}"><b>${esc(x.label)}</b><span class="num">${hm(x.s)}–${hm(x.e)}</span>${x.c?`<span> · ${esc(courtShort(x.c))}</span>`:""}</div>`; });
+  clusters(windows(d)).forEach(cl=>{
+    const lanes=[]; cl.items.forEach(w=>{ let li=lanes.findIndex(e=>e<=w.s); if(li<0){li=lanes.length;lanes.push(0);} lanes[li]=w.e; w.lane=li; });
+    const nl=lanes.length;
+    cl.items.forEach(w=>{
+      const pos=`top:${y(w.s)+1}px;height:${y(w.e)-y(w.s)-2}px;left:calc(3px + (100% - 6px) * ${w.lane/nl});width:calc((100% - 6px) / ${nl} - ${nl>1?3:0}px)`;
+      let ticks=""; for(let m=w.s+30;m<w.e;m+=30) ticks+=`<i class="tick${m%60?"":" hr"}" style="top:${(m-w.s)/30*slot}px"><span class="num">${hm(m)}</span></i>`;
+      const mine = pick && pick.wid===w.id && pick.dayI===d.i;
+      h+=`<div class="fw2${nl>1?" narrow":""}${mine?" picked":""}" role="button" tabindex="0" data-day="${d.i}" data-win="${w.id}" data-ws="${w.s}" data-we="${w.e}" data-slot="${slot}" style="${pos};${cc(w.c.v)}"
+          title="${t("freeL")} ${hm(w.s)}–${hm(w.e)} · ${esc(courtName(w.c))}" aria-label="${t("freeL")} ${hm(w.s)}–${hm(w.e)}, ${esc(courtName(w.c))}">
+        <div class="fw-l"><b class="num">${t("freeL")} ${hm(w.s)}–${hm(w.e)}</b><span><i></i>${esc(nl>1||slot<30?courtShort(w.c):courtName(w.c))}</span></div>
+        ${ticks}${mine?pickBlockHTML(w,slot):""}</div>`;
+    });
+  });
+  return h+`</div>`;
+}
+function renderDay(){
+  validatePick();
+  const d=days[sel], w=windows(d), cut=cutoff(d), fm=freeMinutes(d);
+  const rel = d.i===0? t("today") : d.i===1? t("tomorrow") : fmt(d.date,{month:"long"});
+  document.getElementById("dayhead").innerHTML =
+    `<h1><span>${esc(rel)}</span>${esc(fmt(d.date,{weekday:"long",day:"numeric"}))}</h1>
+     ${role==="admin"?`<button class="btn btn-primary add-slot" data-act="addslot" data-day="${d.i}">${t("addSlot")}</button>`:""}
+     <div class="meta">${fm>=60?`<b class="num">${durTxt(fm)}</b>${t("free").toLowerCase()}`:`<b>${t("noFree")}</b>`}</div>`;
+  document.getElementById("banner").innerHTML = d.xir? `<div class="banner"><i></i>${t("xirDay")}</div>` : "";
+  document.getElementById("legend-m").innerHTML = legendHTML();
+  let h = w.length ? `<p class="hint tl-hint">${t(role==="admin"?"pickHintA":"pickHint")}</p>`
+    : `<div class="empty-day"><b>${d.i===0&&cut>=DAY1-60?t("dayOver"):t("dayFull")}</b>${t("dayFullSub")}</div>`;
+  const H=(DAY1-DAY0)/30*SLOT_M;
+  let ax=""; for(let m=DAY0;m<=DAY1;m+=60) ax+=`<span class="num" style="top:${(m-DAY0)/30*SLOT_M}px">${hm(m)}</span>`;
+  h+=`<div class="dayline"><div class="d-axis" style="height:${H}px">${ax}</div>${colHTML(d,SLOT_M,"mcol")}</div>`;
+  document.getElementById("timeline").innerHTML=h;
+  document.getElementById("clubs-m").innerHTML = `<h3 class="sec-h">${t("clubs")}</h3><div class="place-list">${clubsListHTML()}</div>`;
+}
+function renderWeek(){
+  const wk = sel<7?0:7, cols=days.slice(wk,wk+7), H=(DAY1-DAY0)/30*SLOT;
+  let h=`<div class="wk-h"></div>`;
+  cols.forEach(d=>{ h+=`<button class="wk-h${d.i===sel?" sel":""}" data-day="${d.i}"><small>${esc(d.i===0?t("today"):fmt(d.date,{weekday:"short"}))}</small><b class="num">${d.date.getDate()} ${esc(fmt(d.date,{month:"short"}).replace(".",""))}</b>${d.xir?`<em>XIRIVELLA</em>`:""}</button>`; });
+  h+=`<div class="wk-axis" style="height:${H}px">`;
+  for(let m=DAY0+60;m<DAY1;m+=60) h+=`<span class="num" style="top:${(m-DAY0)/30*SLOT}px">${hm(m)}</span>`;
+  h+=`</div>`;
+  cols.forEach(d=>{ h+=colHTML(d,SLOT,"wk-col"); });
+  document.getElementById("week").innerHTML=h;
+}
+function renderPickBar(){
+  const bar=document.getElementById("pickbar"), on = view==="book" && !!pick && !!pickWin();
+  document.body.classList.toggle("picking",on); bar.hidden=!on; if(!on) return;
+  const w=pickWin(), d=days[pick.dayI], len=w.e-w.s;
+  bar.innerHTML=`<div class="pb-row"><div class="pb-info"><b class="num">${esc(dshort(d.date))} · ${hm(pick.start)}–${hm(pick.start+pick.dur)} · ${pickPrice()} €</b>
+      <small><i class="dot" style="${cc(w.c.v)}"></i>${esc(courtName(w.c))} · ${t("dragHint")}</small></div>
+      <button class="icon-btn" data-pb="clear" aria-label="${t("close")}">${X}</button></div>
+    ${pick.note?`<div class="pb-note">${esc(pick.note)}</div>`:""}
+    <div class="pb-row"><div class="seg pb-dur">${DURS.map(x=>{ const ok=durFits(x,len); return `<button type="button" data-pdur="${x}" aria-pressed="${pick.dur===x}" ${ok?"":`aria-disabled="true" class="off" title="${x===60&&pickPlayers()>2?t("oneHourRule"):t("noRoom").replace("{t}",hm(w.e))}"`}>${durTxt(x)}</button>`; }).join("")}</div>
+      <button class="btn btn-primary pb-go" data-pb="go">${t("bookAt").replace("{t}",hm(pick.start))}</button></div>`;
+}
+document.getElementById("pickbar").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.pb==="clear"){ pick=null; return renderAll(); }
+  if(b.dataset.pb==="go"){ const p=pick; return openForm(p.dayI,p.wid,p.start,p.dur); }
+  if(b.dataset.pdur) setPickDur(+b.dataset.pdur);
+});
+/* drag with pointer events (mouse + finger); the block has touch-action:none */
+function onDown(e){
+  const el=e.target.closest(".pick"); if(!el || e.target.closest("button") || !pick) return;
+  const fw=el.closest(".fw2"); e.preventDefault();
+  try{ el.setPointerCapture(e.pointerId); }catch(_){}
+  drag={el,y0:e.clientY,s0:pick.start,slot:+fw.dataset.slot,moved:false,id:e.pointerId}; el.classList.add("dragging");
+}
+function onMove(e){ if(!drag || e.pointerId!==drag.id) return; const w=pickWin(); if(!w) return;
+  if(Math.abs(e.clientY-drag.y0)>3) drag.moved=true;
+  const ns=Math.max(w.s,Math.min(drag.s0+Math.round((e.clientY-drag.y0)/drag.slot)*30, w.e-pick.dur));
+  if(ns!==pick.start){ pick.start=ns; paintPick(); renderPickBar(); } }
+function onUp(e){ if(!drag || e.pointerId!==drag.id) return; drag.el.classList.remove("dragging"); if(drag.moved){ suppressClick=true; setTimeout(()=>suppressClick=false,60); } drag=null; renderPickBar(); }
+function onColClick(e){
+  if(suppressClick) return;
+  const nb=e.target.closest("[data-nudge]"); if(nb) return nudge(+nb.dataset.nudge);
+  if(e.target.closest(".pick")) return;
+  const fw=e.target.closest(".fw2");
+  if(fw){ const dI=+fw.dataset.day;
+    if(role==="admin"){ const w=windows(days[dI]).find(x=>x.id===fw.dataset.win); if(w){ sel=dI; renderAll(); openSlotManage(dI,w); } return; }
+    const r=fw.getBoundingClientRect(), s = e.detail===0 ? null : +fw.dataset.ws + Math.floor((e.clientY-r.top)/(+fw.dataset.slot))*30;
+    return setPick(dI, fw.dataset.win, s); }
+  const col=e.target.closest(".dcol"); if(col && role==="admin" && e.target===col){
+    const i=+col.dataset.col, r=col.getBoundingClientRect(), slot=parseFloat(col.style.getPropertyValue("--slot"))||SLOT; sel=i; renderAll(); openAddSlot(i, DAY0+Math.floor((e.clientY-r.top)/slot)*30); return; }
+  const hd=e.target.closest(".wk-h[data-day]"); if(hd) selectDay(+hd.dataset.day);
+}
+function onColKey(e){
+  if(e.target.classList.contains("pick") && (e.key==="ArrowUp"||e.key==="ArrowDown")){ e.preventDefault(); return nudge(e.key==="ArrowUp"?-1:1); }
+  if(e.target.classList.contains("fw2") && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); const dI=+e.target.dataset.day;
+    if(role==="admin"){ const w=windows(days[dI]).find(x=>x.id===e.target.dataset.win); return w && openSlotManage(dI,w); } setPick(dI,e.target.dataset.win,null); }
+}
+["timeline","week"].forEach(id=>{ const el=document.getElementById(id);
+  el.addEventListener("pointerdown",onDown); el.addEventListener("pointermove",onMove); el.addEventListener("pointerup",onUp); el.addEventListener("pointercancel",onUp);
+  el.addEventListener("click",onColClick); el.addEventListener("keydown",onColKey); });
+function renderAside(){
+  const how = role==="admin"
+    ? `<div class="panel"><button class="btn btn-primary" style="width:100%" data-act="addslot" data-day="${sel}">${t("addSlot")}</button><p class="pnote">${t("adminHint")}</p></div>`
+    : `<div class="panel"><h3>${t("howTitle")}</h3><ol class="how"><li>${t("how1")}</li><li>${t("how2")}</li><li>${t(role==="client"?"pickHint":"how3")}</li></ol></div>`;
+  document.getElementById("aside").innerHTML = how
+    + `<div class="panel"><h3>${t("clubs")}</h3><div class="place-list">${clubsListHTML()}</div></div>`
+    + `<div class="panel"><h3>${t("legend")}</h3><div class="legend">${legendHTML()}</div></div>`
+    + `<div class="panel"><h3>${t("prices")}</h3>${pricesHTML()}</div>`;
+}
+function pricesHTML(){
+  const rows=[["dayB","day"],["transB","trans"],["eveB","eve"]];
+  const tbl = dur => `<table class="ptable num"><thead><tr><th></th>${(dur===120?["1–2","3","4"]:[t("p1"),t("p23"),t("p4")]).map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(([l,b])=>`<tr><td>${t(l)}</td>${PRICES[dur][b].map(v=>`<td><b>${v}</b></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  return `<div class="pcap" style="margin-top:0">${t("h60")}</div>
+  <table class="ptable num"><tbody>${rows.map(([l,b])=>`<tr><td>${t(l)}</td><td><b>${PRICES[60][b]}</b></td></tr>`).join("")}</tbody></table>
+  <div class="pcap">${t("h90")}</div>${tbl(90)}<div class="pcap">2 ${t("h")}</div>${tbl(120)}
+  <p class="pnote">${t("pDesc")}<br>${t("racketsNote")}</p>`;
+}
+
+/* ================= request cards (guest + client) ================= */
+const STEP={pending:1,accepted:2,confirmed:3,unavailable:1,cancelled:1};
+function reqCard(r,{pay=false}={}){
+  const d=dOf(r.date), stop=r.status==="unavailable"||r.status==="cancelled", future=d>=today, active=ACTIVE.has(r.status);
+  const prop = r.proposal && r.status==="pending" ? `<div class="prop"><b>${t("proposal")}</b>
+      <span class="num">${esc(dshort(dOf(r.proposal.date)))} · ${hm(r.proposal.start)}–${hm(r.proposal.start+r.dur)} · ${esc(courtName(r.proposal.c))}</span>
+      <div class="prop-a"><button class="btn btn-primary" data-act="prop-yes" data-id="${r.id}">${t("accept")}</button><button class="btn btn-ghost" data-act="prop-no" data-id="${r.id}">${t("decline")}</button></div></div>` : "";
+  return `<article class="req${r.fresh?" fresh":""}" data-id="${r.id}">
+    <div class="req-date"><small>${esc(fmt(d,{weekday:"short"}).replace(".",""))}</small><b class="num">${d.getDate()}</b><small>${esc(fmt(d,{month:"short"}).replace(".",""))}</small></div>
+    <div class="req-main"><div class="t num">${hm(r.start)}–${hm(r.start+r.dur)}</div>
+      <div class="d">${active&&future?"":`<span><i class="dot" style="${cc(r.c.v)}"></i>${esc(courtName(r.c))}</span>`}<span>${t("pl")(r.players)}</span><span class="num">${durTxt(r.dur)}</span><b class="num" style="color:var(--ink)">${eur(r.price)}</b></div></div>
+    <div class="status"><span class="pill ${r.status}"><i></i>${t("st_"+r.status)}</span>
+      <div class="track${stop?" stop":""}">${[1,2,3].map(n=>`<span class="${n<=STEP[r.status]&&r.status!=="cancelled"?"on":""}"></span>`).join("")}</div></div>
+    ${prop}
+    ${active&&future ? `<div class="req-place">${placeHTML(r.c,{map: r.status==="confirmed", ics: r.id})}</div>` : ""}
+    ${pay && r.status==="confirmed" ? `<div class="payrow">${payPill(r)}${!r.paid&&!r.claimed?`<button class="btn btn-ink sm" data-act="pay" data-id="${r.id}">${t("payNow")}</button>`:""}</div>`:""}
+    ${r.note?`<div class="rnote"><b>${t("notesTitle")}:</b> ${esc(t(r.note))}</div>`:""}
+    ${r.status==="pending"?`<div class="req-actions"><button class="btn ${armed===r.id?"btn-danger":"btn-ghost"} req-cancel" data-act="cancel" data-id="${r.id}">${armed===r.id?t("sure"):t("cancelReq")}</button></div>`:""}
+  </article>`;
+}
+function renderGuestReqs(){
+  const list=db.reqs.filter(r=>r.local).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+  const up=list.filter(r=>dOf(r.date)>=today), past=list.filter(r=>dOf(r.date)<today).reverse();
+  let h=`<div class="reqs-head"><h1>${t("tabReqs")}</h1><p>${t("reqsSub")}</p></div><div class="reqs">`;
+  h+=`<div class="login-hint"><span>${t("regularQ")}</span><button class="btn btn-ghost sm" data-act="role" data-role="client">${t("login")}</button></div>`;
+  if(!list.length) h+=`<div class="empty-day"><b>${t("emptyReqs")}</b></div>`;
+  if(up.length) h+=`<div class="grp">${t("upcoming")}</div>`+up.map(r=>reqCard(r)).join("");
+  if(past.length) h+=`<div class="grp">${t("past")}</div>`+past.map(r=>reqCard(r)).join("");
+  document.getElementById("v-reqs").innerHTML=h+`</div>`;
+}
+
+/* ================= client cabinet ================= */
+const myReqs = () => db.reqs.filter(r=>r.clientId===ME);
+const isDebt = r => r.status==="confirmed" && !r.paid && dOf(r.date)<=today;
+const myDebt = () => myReqs().filter(isDebt).reduce((a,r)=>a+r.price,0);
+const mondayOf = d => { const x=sod(d); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; };
+function statsOf(cid){
+  const done=db.reqs.filter(r=>r.clientId===cid && r.status==="confirmed" && dOf(r.date)<=today);
+  const m0=new Date(today.getFullYear(),today.getMonth(),1), month=done.filter(r=>dOf(r.date)>=m0);
+  const hrs=a=>a.reduce((s,r)=>s+r.dur,0)/60;
+  const weeks=new Set(done.map(r=>key(mondayOf(dOf(r.date)))));
+  let w=mondayOf(today), streak=0; if(!weeks.has(key(w))) w.setDate(w.getDate()-7);
+  while(weeks.has(key(w))){ streak++; w.setDate(w.getDate()-7); }
+  const top=(arr,f)=>{ const m={}; arr.forEach(x=>{ const k=f(x); m[k]=(m[k]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]; };
+  const fc=top(done,r=>r.c.v+"|"+r.c.p), ft=top(done,r=>Math.floor(r.start/60));
+  const months=[]; for(let k=5;k>=0;k--){ const a=new Date(today.getFullYear(),today.getMonth()-k,1), b=new Date(today.getFullYear(),today.getMonth()-k+1,1);
+    months.push({label:fmt(a,{month:"short"}).replace(".",""),n:done.filter(r=>{const d=dOf(r.date);return d>=a&&d<b;}).length,cur:k===0}); }
+  const debt=db.reqs.filter(r=>r.clientId===cid && isDebt(r)).reduce((a,r)=>a+r.price,0);
+  const last=done.map(r=>r.date).sort().pop();
+  return {total:done.length,totalH:hrs(done),month:month.length,monthH:hrs(month),spent:month.reduce((a,r)=>a+r.price,0),streak,
+    favCourt: fc? {v:fc.split("|")[0],p:+fc.split("|")[1]}:null, favTime: ft? pad(ft)+":00":"—", months, debt, last};
+}
+function renderAccount(){
+  const me=CLIENTS[0], s=statsOf(ME), debt=myDebt(), all=myReqs();
+  const up=all.filter(r=>dOf(r.date)>=today && r.status!=="cancelled").sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+  const past=all.filter(r=>dOf(r.date)<today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const notes=all.filter(r=>r.note).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  const goal=Math.ceil((s.total+1)/10)*10, max=Math.max(...s.months.map(m=>m.n),1);
+  document.getElementById("v-acc").innerHTML = `
+  <div class="reqs-head acc-head"><div><h1>${t("hi").replace("{n}",me.name.split(" ")[0])}</h1><p>${esc(me.phone)} · ${t("since").replace("{d}",fmt(dOf(me.since),{month:"long",year:"numeric"}))}</p></div></div>
+  <div class="acc">
+    <div class="acc-main">
+      <div class="panel debt ${debt?"has":""}"><div><small>${t("debt")}</small><b class="num">${debt?eur(debt):t("noDebt")}</b>${debt&&myReqs().filter(isDebt).every(r=>r.claimed)?`<small>${t("claimSent")}</small>`:""}</div>
+        ${debt&&!myReqs().filter(isDebt).every(r=>r.claimed)?`<button class="btn btn-primary" data-act="pay" data-id="debt">${t("payNow")}</button>`:debt?"":`<span class="okmark">✓</span>`}</div>
+      <div class="grp">${t("upcoming")}</div>${up.map(r=>reqCard(r,{pay:true})).join("")||`<div class="empty-day">${t("emptyReqs")}</div>`}
+      <div class="grp">${t("past")}</div>${past.map(r=>reqCard(r,{pay:true})).join("")}
+    </div>
+    <div class="acc-side">
+      <div class="panel"><h3>${t("statsTitle")}</h3>
+        <div class="kpis">
+          <div class="kpi"><small>${t("thisMonth")}</small><b class="num">${s.month}</b><span>${t("lessons")} · ${s.monthH} ${t("hours")}</span></div>
+          <div class="kpi"><small>${t("allTime")}</small><b class="num">${s.total}</b><span>${t("lessons")} · ${s.totalH} ${t("hours")}</span></div>
+          <div class="kpi"><small>${t("streak")}</small><b class="num">${s.streak}</b><span>${t("weeks")}</span></div>
+          <div class="kpi"><small>${t("spent")}</small><b class="num">${eur(s.spent)}</b><span>&nbsp;</span></div>
+        </div>
+        <div class="goal"><div class="goal-bar"><i style="width:${Math.round((s.total%10)/10*100)}%"></i></div><small>${t("nextGoal").replace("{n}",goal-s.total).replace("{g}",goal)}</small></div>
+        <div class="favs"><div><small>${t("favCourt")}</small><b>${s.favCourt?esc(courtName(s.favCourt)):"—"}</b></div><div><small>${t("favTime")}</small><b class="num">${s.favTime}</b></div></div>
+        <div class="pcap">${t("byMonth")}</div>
+        <div class="bars">${s.months.map(m=>`<div class="bcol"><span class="bv num">${m.n}</span><div class="bar${m.cur?" cur":""}" style="height:${Math.max(4,Math.round(m.n/max*96))}px"></div><small>${esc(m.label)}</small></div>`).join("")}</div>
+      </div>
+      <div class="panel"><h3>${t("payTitle")}</h3>${payMethodsHTML()}</div>
+      <div class="panel"><h3>${t("notesTitle")}</h3>${notes.map(r=>`<div class="note-row"><small class="num">${esc(dshort(dOf(r.date)))}</small><p>${esc(t(r.note))}</p></div>`).join("")}</div>
+    </div>
+  </div>`;
+}
+function payMethodsHTML(){
+  return `<div class="methods">
+    <div class="method"><i class="mi" style="--mc:var(--m-cash)">€</i><div><b>${t("cash")}</b><small>${t("cashD")}</small></div></div>
+    <div class="method"><i class="mi" style="--mc:var(--m-bizum)">B</i><div><b>Bizum</b><small>${t("bizumD")} · <span class="num">${COACH.bizum}</span></small></div><button class="btn btn-ghost sm" data-act="copy" data-text="${COACH.bizum.replace(/\s/g,"")}">${t("copy")}</button></div>
+    <div class="method"><i class="mi" style="--mc:var(--m-mono)">m</i><div><b>monobank</b><small>${t("monoD")}</small></div><button class="btn btn-ghost sm" data-act="copy" data-text="${COACH.mono}">${t("copy")}</button></div>
+  </div>`;
+}
+
+/* ================= admin: queue ================= */
+function queueCard(r){
+  const p=personOf(r), d=dOf(r.date);
+  const acts = r.status==="pending"
+    ? `<button class="btn btn-primary" data-act="a-confirm" data-id="${r.id}">${t("confirm")}</button><button class="btn btn-ghost" data-act="a-propose" data-id="${r.id}">${t("propose")}</button><button class="btn btn-ghost danger-t" data-act="a-reject" data-id="${r.id}">${t("reject")}</button>`
+    : `<button class="btn btn-primary" data-act="a-booked" data-id="${r.id}">✓ ${t("courtBooked")}</button><button class="btn btn-ghost danger-t" data-act="a-reject" data-id="${r.id}">${t("reject")}</button>`;
+  return `<article class="qcard" data-id="${r.id}">
+    <div class="q-top"><div><b>${esc(p.name)}</b> <span class="tag ${p.guest?"g":""}">${t(p.guest?"guestTag":"regularTag")}</span><div class="q-c num">${esc(p.phone||"")}</div></div><b class="num q-price">${eur(r.price)}</b></div>
+    <div class="q-when num">${esc(dshort(d))} · ${hm(r.start)}–${hm(r.start+r.dur)}</div>
+    <div class="q-meta"><span class="cbadge" style="${cc(r.c.v)}"><i></i>${esc(courtName(r.c))}</span><span>${t("pl")(r.players)}${r.rackets?" · "+r.rackets+" "+t("racketsFee"):""}</span></div>
+    ${r.comment?`<div class="q-com">“${esc(r.comment)}”</div>`:""}
+    ${r.proposal?`<div class="q-prop">${t("proposed").replace("{x}",esc(dshort(dOf(r.proposal.date)))+" "+hm(r.proposal.start)+" · "+esc(courtShort(r.proposal.c)))}</div>`:""}
+    <div class="q-acts">${acts}</div></article>`;
+}
+function renderQueue(){
+  const sort=(a,b)=>a.date.localeCompare(b.date)||a.start-b.start;
+  const pend=db.reqs.filter(r=>r.status==="pending").sort(sort), acc=db.reqs.filter(r=>r.status==="accepted").sort(sort);
+  document.getElementById("v-queue").innerHTML = `<div class="reqs-head"><h1>${t("tabQueue")}</h1><p>${t("queueSub")}</p></div>
+  <div class="page">
+    <div class="grp">${t("newReqs")} · ${pend.length}</div><div class="qgrid">${pend.map(queueCard).join("")||`<div class="empty-day">${t("emptyQueue")}</div>`}</div>
+    <div class="grp">${t("needCourt")} · ${acc.length}</div><div class="qgrid">${acc.map(queueCard).join("")||`<div class="empty-day">—</div>`}</div>
+  </div>`;
+}
+
+/* ================= admin: payments ================= */
+function renderPay(){
+  const m0=new Date(today.getFullYear(),today.getMonth(),1), m1=new Date(today.getFullYear(),today.getMonth()+1,1), w0=mondayOf(today), w1=new Date(w0); w1.setDate(w0.getDate()+7);
+  const paid=db.reqs.filter(r=>r.status==="confirmed"&&r.paid), inR=(r,a,b)=>{const d=dOf(r.date);return d>=a&&d<b;};
+  const month=paid.filter(r=>inR(r,m0,m1)), week=paid.filter(r=>inR(r,w0,w1)), sum=a=>a.reduce((s,r)=>s+r.price,0);
+  const byM=["cash","bizum","mono"].map(m=>({m,v:sum(month.filter(r=>r.method===m))})), tot=Math.max(sum(month),1);
+  const debtMap={}; db.reqs.filter(isDebt).forEach(r=>{ const p=personOf(r), k=r.clientId||("g:"+p.name); debtMap[k]=debtMap[k]||{name:p.name,phone:p.phone,sum:0,n:0}; debtMap[k].sum+=r.price; debtMap[k].n++; });
+  const debtors=Object.values(debtMap).sort((a,b)=>b.sum-a.sum);
+  const verify=db.reqs.filter(r=>r.claimed&&!r.paid&&r.status==="confirmed");
+  const d30=dayAt(-30), sess=db.reqs.filter(r=>r.status==="confirmed"&&dOf(r.date)>=d30&&dOf(r.date)<=dayAt(7)).sort((a,b)=>b.date.localeCompare(a.date)||b.start-a.start);
+  const row=r=>{ const p=personOf(r); return `<div class="prow">
+    <div class="pr-l"><b>${esc(p.name)}</b><small class="num">${esc(dshort(dOf(r.date)))} · ${hm(r.start)} · ${esc(courtShort(r.c))}</small></div>
+    <b class="num">${eur(r.price)}</b>
+    <div class="pr-r"><button class="ptog ${r.paid?"on":""}" data-act="a-paid" data-id="${r.id}" aria-pressed="${r.paid}">${r.paid?t("paid"):t("unpaid")}</button>
+      ${r.paid?`<div class="mseg">${["cash","bizum","mono"].map(m=>`<button data-act="a-pm" data-id="${r.id}" data-m="${m}" aria-pressed="${r.method===m}">${m==="cash"?t("cash"):m==="bizum"?"Bizum":"mono"}</button>`).join("")}</div>`:""}</div></div>`; };
+  document.getElementById("v-pay").innerHTML = `<div class="reqs-head"><h1>${t("tabPay")}</h1></div>
+  <div class="page cols-pay">
+    <div class="pay-top">
+      <div class="panel kpi big"><small>${t("incomeWeek")}</small><b class="num">${eur(sum(week))}</b></div>
+      <div class="panel kpi big"><small>${t("incomeMonth")}</small><b class="num">${eur(sum(month))}</b></div>
+      <div class="panel"><small class="plbl">${t("byMethod")}</small><div class="mbar">${byM.map(x=>`<i style="width:${x.v/tot*100}%;background:var(--m-${x.m})"></i>`).join("")}</div>
+        <div class="mleg">${byM.map(x=>`<span><i style="background:var(--m-${x.m})"></i>${mName(x.m)} <b class="num">${eur(x.v)}</b></span>`).join("")}</div></div>
+    </div>
+    <div class="panel"><h3>${t("toVerify")}</h3>${verify.map(r=>{const p=personOf(r);return `<div class="prow"><div class="pr-l"><b>${esc(p.name)}</b><small class="num">${esc(dshort(dOf(r.date)))} · ${mName(r.claimed)}</small></div><b class="num">${eur(r.price)}</b><button class="btn btn-primary sm" data-act="a-verify" data-id="${r.id}">${t("confirmPay")}</button></div>`;}).join("")||`<p class="pnote">—</p>`}</div>
+    <div class="panel"><h3>${t("debtors")}</h3>${debtors.map(x=>`<div class="prow"><div class="pr-l"><b>${esc(x.name)}</b><small class="num">${esc(x.phone||"")} · ${x.n} ${t("sessionsN")}</small></div><b class="num debt-n">${eur(x.sum)}</b></div>`).join("")||`<p class="pnote">${t("noDebtors")}</p>`}</div>
+    <div class="panel span2"><h3>${t("sessions")}</h3>${sess.map(row).join("")}</div>
+  </div>`;
+}
+
+/* ================= admin: clients ================= */
+function renderClients(){
+  document.getElementById("v-clients").innerHTML = `<div class="reqs-head"><h1>${t("tabClients")}</h1></div><div class="page"><div class="qgrid">${CLIENTS.map(c=>{
+    const s=statsOf(c.id), hist=db.reqs.filter(r=>r.clientId===c.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6), open=openClient===c.id;
+    return `<article class="qcard">
+      <button class="cl-top" data-act="a-client" data-id="${c.id}" aria-expanded="${open}"><div><b>${esc(c.name)}</b><div class="q-c num">${esc(c.phone)}${c.tg?" · "+esc(c.tg):""}</div></div>
+        ${s.debt?`<span class="pill unpaidp"><i></i>${t("debtL")} ${eur(s.debt)}</span>`:`<span class="pill paidp"><i></i>${t("paid")}</span>`}</button>
+      <div class="cl-stats"><span><b class="num">${s.total}</b> ${t("sessionsN")}</span><span><b class="num">${s.totalH}</b> ${t("hours")}</span><span><b class="num">${s.month}</b> ${t("thisMonth").toLowerCase()}</span><span>${t("lastVisit")}: <b class="num">${s.last?esc(dshort(dOf(s.last))):"—"}</b></span></div>
+      ${open?`<div class="cl-hist"><div class="pcap">${t("history")}</div>${hist.map(r=>`<div class="prow"><div class="pr-l"><b class="num">${esc(dshort(dOf(r.date)))} · ${hm(r.start)}</b><small>${esc(courtName(r.c))} · ${t("st_"+r.status)}</small></div><b class="num">${eur(r.price)}</b>${r.status==="confirmed"?payPill(r):""}</div>`).join("")}</div>`:""}
+    </article>`; }).join("")}</div></div>`;
+}
+
+/* ================= admin: clubs directory ================= */
+function renderClubs(){
+  document.getElementById("v-clubs").innerHTML = `<div class="reqs-head"><h1>${t("clubsTitle")}</h1><p>${t("clubsSub")}</p></div><div class="page"><div class="qgrid">${CLUB_IDS.map(v=>{ const k=club(v);
+    return `<form class="qcard clubf" data-club="${v}" style="${cc(v)}">
+      <div class="pl-h"><i></i><b>${esc(k.name)}</b></div>
+      <label class="field"><span class="flabel">${t("clubName")}</span><input class="input" name="name" value="${esc(k.name)}"></label>
+      <label class="field"><span class="flabel">${t("address")}</span><input class="input" name="address" value="${esc(k.address)}" placeholder="${t("addrTbd")}"></label>
+      <label class="field"><span class="flabel">${t("mapsLink")}</span><input class="input" name="mapsUrl" value="${esc(k.mapsUrl)}" inputmode="url"></label>
+      <label class="field"><span class="flabel">${t("courtsN")}</span><input class="input" name="courts" type="number" min="1" max="20" value="${k.courts}" inputmode="numeric"></label>
+      <div class="courts-list">${Array.from({length:k.courts},(_,i)=>`<span>${t("pista")} ${i+1}</span>`).join("")}</div>
+      <div class="q-acts"><button class="btn btn-primary" type="submit">${t("saveClub")}</button><a class="btn btn-ghost" href="${esc(k.mapsUrl)}" target="_blank" rel="noopener">${t("directions")}</a></div>
+    </form>`; }).join("")}</div></div>`;
+}
+document.getElementById("v-clubs").addEventListener("submit",e=>{
+  e.preventDefault(); const f=e.target, v=f.dataset.club, fd=new FormData(f);
+  db.clubs[v]={name:String(fd.get("name")).trim()||CLUBS[v].name,address:String(fd.get("address")).trim(),mapsUrl:String(fd.get("mapsUrl")).trim()||CLUBS[v].mapsUrl,courts:Math.max(1,Math.min(20,+fd.get("courts")||CLUBS[v].courts))};
+  saveDb(); renderAll(); toast(t("saved"));
+});
+
+/* ================= sheet ================= */
+const sheet=document.getElementById("sheet"), scrim=document.getElementById("scrim"), inner=document.getElementById("sheet-inner");
+let lastFocus=null;
+function openSheet(){ lastFocus=document.activeElement; scrim.classList.add("open"); sheet.classList.add("open"); document.body.style.overflow="hidden"; }
+function closeSheet(){ scrim.classList.remove("open"); sheet.classList.remove("open"); document.body.style.overflow=""; form=null; sheetMode=null; if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true}); }
+scrim.addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && sheet.classList.contains("open")) closeSheet(); });
+const head = (title,sub="",back=false) => `<div class="sheet-head">${back?`<button class="icon-btn" data-act="back" aria-label="←" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>`:""}<div><h2 id="sheet-title">${title}</h2>${sub?`<p>${sub}</p>`:""}</div><button class="icon-btn" data-act="close" aria-label="${t("close")}">${X}</button></div>`;
+function showSheet(mode,html){ sheetMode=mode; inner.innerHTML=html; if(!sheet.classList.contains("open")) openSheet(); }
+
+/* ---- booking form ---- */
+function lastMine(){ return myReqs().filter(r=>r.status==="confirmed").sort((a,b)=>b.date.localeCompare(a.date))[0]; }
+function openForm(dayI,winId,start,wantDur){
+  const d=days[dayI], w=windows(d).find(x=>x.id===winId); if(!w || start<w.s || start+60>w.e) return;
+  if(role==="admin") return openSlotManage(dayI,w);
+  const lm = role==="client" ? lastMine() : null;
+  form={dayI,w,start,dur:wantDur||90,players:lm?lm.players:1,rackets:lm?Math.min(lm.rackets,lm.players):0,name:LS.get("pkA-name",""),contact:LS.get("pkA-contact",""),comment:"",err:{},step:"form"};
+  fixDuration(); renderForm(); openSheet();
+}
+function fixDuration(){ const f=form, room=f.w.e-f.start; if(durOk(f.dur,f.players,room)) return; const alt=[90,60,120].find(x=>durOk(x,f.players,room)); if(alt) f.dur=alt; }
+function formCalc(){
+  const f=form, d=days[f.dayI], room=f.w.e-f.start, ok=durOk(f.dur,f.players,room);
+  const lp = ok ? lessonPrice(d.date,f.start,f.dur,f.players) : null, rf=racketFee(f.rackets);
+  return {d,room,lp,rf,warn: DURS.some(x=>durOk(x,f.players,room)) ? "" : t("need90"), total: lp==null?null: lp+rf};
+}
+function renderForm(keepScroll){
+  sheetMode="form";
+  const f=form, c=formCalc(), d=c.d, sb=inner.querySelector(".sheet-body"), sc=sb?sb.scrollTop:0;
+  const pl=[1,2,3,4].map(n=>`<button type="button" data-pl="${n}" aria-pressed="${f.players===n}">${n===1?t("justMe"):"+"+(n-1)}</button>`).join("");
+  const rk=[0,1,2,3,4].map(n=>`<button type="button" data-rk="${n}" aria-pressed="${f.rackets===n}" ${n>f.players?"disabled":""}>${n===0?t("none"):n}</button>`).join("");
+  const tm=starts(f.w).map(s=>`<button type="button" data-st="${s}" aria-pressed="${f.start===s}" class="num">${hm(s)}</button>`).join("");
+  const du=DURS.map(x=>{ const ok=durOk(x,f.players,c.room), p=lessonPrice(d.date,f.start,x,f.players);
+    const why = x===60&&f.players>2 ? t("oneHourRule") : c.room<x ? t("noRoom").replace("{t}",hm(f.w.e)) : "";
+    return `<button type="button" class="dur" data-du="${x}" aria-pressed="${f.dur===x&&ok}" ${ok?"":"disabled"}><b>${durTxt(x)}</b><small class="num">${ok?p+" €":why}</small></button>`; }).join("");
+  const me=CLIENTS[0];
+  const who = role==="client"
+    ? `<div class="field"><div class="idcard"><span class="avatar">${me.name[0]}</span><div><small>${t("bookingAs")}</small><b>${esc(me.name)}</b><small class="num">${esc(me.phone)}</small></div></div></div>`
+    : `<div class="field"><label for="f-name">${t("name")}</label>
+        <input id="f-name" class="input${f.err.name?" err":""}" autocomplete="name" placeholder="${t("namePh")}" value="${esc(f.name)}">
+        ${f.err.name?`<div class="err-msg">${t("nameErr")}</div>`:""}</div>
+      <div class="field"><label for="f-contact">${t("contact")}</label>
+        <input id="f-contact" class="input${f.err.contact?" err":""}" type="text" autocomplete="tel" inputmode="text" placeholder="${t("contactPh")}" value="${esc(f.contact)}" enterkeyhint="send">
+        ${f.err.contact?`<div class="err-msg">${t("contactErr")}</div>`:""}</div>
+      <div class="login-hint inline"><span>${t("regularQ")}</span><button type="button" class="link sm" data-act="role" data-role="client">${t("login")}</button></div>`;
+  inner.innerHTML=`
+  ${head(t("formTitle"), `${esc(fmt(d.date,{weekday:"long",day:"numeric",month:"long"}))} · <span class="num">${hm(f.start)}–${hm(f.start+f.dur)}</span>`)}
+  <div class="sheet-body">
+    <div class="field"><div class="flabel">${t("courtL")}</div>
+      <div class="courtcard" style="${cc(f.w.c.v)}"><i></i><div><b>${esc(courtName(f.w.c))}</b><small>${esc(addrOf(f.w.c.v)||t("addrTbd"))} · ${t("courtSet")}</small></div></div></div>
+    ${who}
+    <div class="field"><div class="flabel">${t("players")}</div><div class="seg">${pl}</div></div>
+    <div class="field"><div class="flabel">${t("start")}</div><div class="times" id="f-times">${tm}</div></div>
+    <div class="field"><div class="flabel">${t("duration")}</div><div class="durs">${du}</div>${c.warn?`<div class="note warn">${c.warn}</div>`:""}</div>
+    <div class="field"><div class="flabel">${t("rackets")}</div><div class="seg">${rk}</div><div class="note">${t("racketsNote")}</div></div>
+    <div class="field"><label for="f-com">${t("comment")} <span class="opt">${t("optional")}</span></label>
+      <textarea id="f-com" class="input" rows="3" placeholder="${t("commentPh")}">${esc(f.comment)}</textarea></div>
+    <div class="field"><button type="button" class="link" data-act="prices">${t("seePrices")}</button></div>
+  </div>
+  <div class="sheet-foot"><div class="total"><small>${t("total")}</small><b class="num" id="f-total">${c.total!=null?c.total+" €":"—"}</b>
+    ${c.rf?`<div class="breakdown num">${c.lp} € + ${c.rf} € ${t("racketsFee")}</div>`:""}</div>
+    <button class="btn btn-primary" data-act="send" ${c.total==null?"disabled":""}>${t("send")}</button></div>`;
+  if(keepScroll) inner.querySelector(".sheet-body").scrollTop=sc;
+  centerIn(inner.querySelector("#f-times"), inner.querySelector('#f-times [aria-pressed="true"]'));
+}
+function send(){
+  const f=form; if(!f) return; const c=formCalc();
+  if(role!=="client"){ f.err={name:!f.name.trim(),contact:!f.contact.trim()}; if(f.err.name||f.err.contact){ renderForm(); inner.querySelector(f.err.name?"#f-name":"#f-contact").focus({preventScroll:true}); return; } }
+  if(c.total==null) return;
+  const r={id:"u"+Date.now(),date:days[f.dayI].key,start:f.start,dur:f.dur,players:f.players,rackets:f.rackets,c:f.w.c,comment:f.comment.trim(),price:c.total,
+    status:"pending",paid:false,method:null,claimed:null,note:null,proposal:null,fresh:true};
+  if(role==="client") r.clientId=ME; else { r.local=true; r.guest={name:f.name.trim(),contact:f.contact.trim()}; LS.set("pkA-name",r.guest.name); LS.set("pkA-contact",r.guest.contact); }
+  db.reqs.push(r); saveDb(); form=null; showDone(r); renderAll();
+}
+function showDone(r){
+  const d=days.find(x=>x.key===r.date)||{date:dOf(r.date)};
+  showSheet("done",`${head("&nbsp;")}<div class="sheet-body"><div class="done">
+    <div class="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>${t("sentTitle")}</h2><p>${t("sentBody")}</p>
+    <div class="summary">
+      <div><span>${t("when")}</span><b class="num">${esc(dshort(d.date))}, ${hm(r.start)}–${hm(r.start+r.dur)}</b></div>
+      <div><span>${t("who")}</span><b>${t("pl")(r.players)}${r.rackets?" · "+r.rackets+" "+t("racketsFee"):""}</b></div>
+      <div><span>${t("price")}</span><b class="num">${eur(r.price)}</b></div>
+      <div><span>${t("statusL")}</span><b><span class="pill pending"><i></i>${t("st_pending")}</span></b></div>
+    </div>
+    ${placeHTML(r.c,{ics:r.id})}
+    <div class="done-actions"><button class="btn btn-primary" data-act="go" data-view="${role==="client"?"acc":"reqs"}">${t(role==="client"?"toAcc":"toReqs")}</button><button class="btn btn-ghost" data-act="close">${t("another")}</button></div>
+  </div></div>`);
+}
+function showPrices(){ showSheet("prices",`${head(t("prices"),"",!!form)}<div class="sheet-body" style="padding-top:16px">${pricesHTML()}</div>`); }
+
+/* ---- login (client) & PIN (admin) ---- */
+let loginStep="phone", loginPhone=CLIENTS[0].phone;
+function openLogin(){ loginStep="phone"; renderLogin(); }
+function renderLogin(err){
+  const body = loginStep==="phone"
+    ? `<div class="field"><label for="l-phone">${t("phone")}</label><input id="l-phone" class="input" type="tel" autocomplete="tel" inputmode="tel" value="${esc(loginPhone)}"></div>
+       <div class="login-acts"><button class="btn btn-primary" data-act="l-code">${t("getCode")}</button><button class="btn btn-tg" data-act="l-tg">${t("orTg")}</button></div>`
+    : `<p class="pnote">${t("codeSent").replace("{p}",esc(loginPhone))}</p>
+       <div class="field"><label for="l-code">${t("code")}</label><input id="l-code" class="input code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••" enterkeyhint="done">
+       ${err?`<div class="err-msg">${t("codeErr")}</div>`:`<div class="note">${t("codeHint")}</div>`}</div>
+       <div class="login-acts"><button class="btn btn-primary" data-act="l-enter">${t("login")}</button></div>`;
+  showSheet("login",`${head(t("loginTitle"))}<div class="sheet-body">${body}</div>`);
+}
+function renderPin(err){
+  showSheet("pin",`${head(t("pinTitle"))}<div class="sheet-body"><div class="field"><label for="l-pin">${t("pin")}</label>
+    <input id="l-pin" class="input code${err?" err":""}" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" enterkeyhint="done">
+    ${err?`<div class="err-msg">${t("pinErr")}</div>`:`<div class="note">${t("pinHint")}</div>`}</div>
+    <div class="login-acts"><button class="btn btn-primary" data-act="p-enter">${t("login")}</button></div></div>`);
+}
+function setRole(r){
+  if(r!=="guest" && !auth[r]){ after = form ? {dayI:form.dayI,winId:form.w.id,start:form.start} : null; return r==="client" ? openLogin() : renderPin(); }
+  role=r; LS.set("pkA-role",role); armed=null; renderAll();
+}
+function loggedIn(r){
+  auth[r]=true; LS.set("pkA-auth",auth); role=r; LS.set("pkA-role",r); closeSheet();
+  if(r==="client"){ view = after ? "book" : "acc"; }
+  if(r==="admin") view="queue";
+  renderAll(); window.scrollTo(0,0);
+  if(r==="client" && after){ const a=after; after=null; openForm(a.dayI,a.winId,a.start); }
+}
+
+/* ---- payment (client) ---- */
+let payTarget=null;
+function openPay(id){
+  payTarget=id; const list = id==="debt" ? myReqs().filter(isDebt) : [db.reqs.find(r=>r.id===id)];
+  const sum=list.reduce((a,r)=>a+r.price,0);
+  showSheet("pay",`${head(t("payTitle"), `${list.length} ${t("lessons")} · <b class="num">${eur(sum)}</b>`)}<div class="sheet-body">
+    ${payMethodsHTML()}
+    <div class="pcap">${t("iPaidQ")}</div>
+    <div class="claim-row">${["cash","bizum","mono"].map(m=>`<button class="btn btn-ghost" data-act="claim" data-m="${m}">${mName(m)}</button>`).join("")}</div>
+    <p class="pnote">${t("iPaid")} → ${t("claimSent")}</p></div>`);
+}
+
+/* ---- admin: propose another time ---- */
+function openPropose(id){
+  const r=db.reqs.find(x=>x.id===id), opts=[];
+  days.forEach(d=>windows(d).forEach(w=>starts(w).forEach(s=>{ if(opts.length<12 && w.e-s>=r.dur && !(d.key===r.date&&s===r.start) && s%60===0) opts.push({d,w,s}); })));
+  showSheet("propose",`${head(t("propose"), esc(personOf(r).name))}<div class="sheet-body"><div class="pcap">${t("pickNew")}</div><div class="opts">
+    ${opts.map(o=>`<button class="opt-btn" data-act="a-propick" data-id="${id}" data-date="${o.d.key}" data-start="${o.s}" data-win="${o.w.id}" style="${cc(o.w.c.v)}"><b class="num">${esc(dshort(o.d.date))} · ${hm(o.s)}–${hm(o.s+r.dur)}</b><small>${esc(courtName(o.w.c))}</small></button>`).join("")}
+  </div></div>`);
+}
+
+/* ---- admin: add / remove slot ---- */
+let slotForm=null;
+function openAddSlot(dayI,start){
+  const d=days[dayI]; let s=start ?? Math.max(cutoff(d), 600); s=Math.min(Math.max(s,DAY0),DAY1-60);
+  slotForm={dayI,start:s,len:120,v:d.xir?"xir":"one",p:1,err:""}; renderSlotForm();
+}
+function renderSlotForm(){
+  const f=slotForm, k=club(f.v); if(f.p>k.courts) f.p=1;
+  const times=[]; for(let m=DAY0;m<=DAY1-60;m+=30) times.push(m);
+  showSheet("slot",`${head(t("slotTitle"))}<div class="sheet-body">
+    <div class="field"><label for="s-day">${t("date")}</label><select id="s-day" class="input">${days.map(d=>`<option value="${d.i}" ${d.i===f.dayI?"selected":""}>${esc(fmt(d.date,{weekday:"long",day:"numeric",month:"long"}))}</option>`).join("")}</select></div>
+    <div class="field"><label for="s-start">${t("from2")}</label><select id="s-start" class="input num">${times.map(m=>`<option value="${m}" ${m===f.start?"selected":""}>${hm(m)}</option>`).join("")}</select></div>
+    <div class="field"><div class="flabel">${t("windowLen")}</div><div class="seg">${[60,90,120,180,240].map(x=>`<button type="button" data-sl="${x}" aria-pressed="${f.len===x}">${durTxt(x)}</button>`).join("")}</div></div>
+    <div class="field"><div class="flabel">${t("club")}</div><div class="courts3">${CLUB_IDS.map(v=>`<button type="button" class="court" data-sv="${v}" style="${cc(v)}" aria-pressed="${f.v===v}"><i></i>${esc(club(v).name)}</button>`).join("")}</div></div>
+    <div class="field"><div class="flabel">${t("courtNo")}</div><div class="seg wrap">${Array.from({length:k.courts},(_,i)=>`<button type="button" data-sp="${i+1}" aria-pressed="${f.p===i+1}">${i+1}</button>`).join("")}</div></div>
+    <div class="field"><div class="courtcard" style="${cc(f.v)}"><i></i><div><b>${esc(courtName({v:f.v,p:f.p}))}</b><small class="num">${esc(dshort(days[f.dayI].date))} · ${hm(f.start)}–${hm(f.start+f.len)}</small></div></div>
+      ${f.err?`<div class="note warn">${f.err}</div>`:""}</div>
+  </div><div class="sheet-foot"><button class="btn btn-primary" style="max-width:none" data-act="s-save">${t("save")}</button></div>`);
+}
+function saveSlot(){
+  const f=slotForm, d=days[f.dayI], s=f.start, e=s+f.len, c={v:f.v,p:f.p};
+  if(e>DAY1) f.err=t("slotLate");
+  else if(s<cutoff(d)) f.err=t("slotPast");
+  else if(d.events.some(x=>s<x.e&&e>x.s) || blocks(d).some(x=>s<x.e&&e>x.s) || d.wins.some(w=>w.c.v===c.v&&w.c.p===c.p&&s<w.e&&e>w.s)) f.err=t("slotClash");
+  else f.err="";
+  if(f.err) return renderSlotForm();
+  db.added.push({id:winId(d.key,s,e,c)+"|a"+Date.now(),date:d.key,s,e,c}); applyDeltas(); saveDb();
+  sel=d.i; closeSheet(); renderAll(); toast(t("slotAdded"));
+}
+function openSlotManage(dayI,w){
+  const d=days[dayI];
+  showSheet("slotm",`${head(t("freeSlot"), `${esc(dshort(d.date))} · <span class="num">${hm(w.s)}–${hm(w.e)}</span>`)}<div class="sheet-body" style="padding-top:16px">
+    ${placeHTML(w.c,{})}
+    <div class="done-actions"><button class="btn btn-danger" data-act="s-del" data-win="${esc(w.wid)}">${t("removeSlot")}</button><button class="btn btn-ghost" data-act="addslot" data-day="${dayI}">${t("addSlot")}</button></div></div>`);
+}
+
+/* ================= events ================= */
+inner.addEventListener("input",e=>{
+  if(!form) return;
+  const id=e.target.id;
+  if(id==="f-name"||id==="f-contact"){ const k=id==="f-name"?"name":"contact"; form[k]=e.target.value; if(form.err[k]&&e.target.value.trim()){ form.err[k]=false; e.target.classList.remove("err"); const m=e.target.parentNode.querySelector(".err-msg"); if(m) m.remove(); } }
+  if(id==="f-com") form.comment=e.target.value;
+});
+inner.addEventListener("change",e=>{ if(!slotForm||sheetMode!=="slot") return;
+  if(e.target.id==="s-day") slotForm.dayI=+e.target.value; if(e.target.id==="s-start") slotForm.start=+e.target.value; slotForm.err=""; renderSlotForm(); });
+inner.addEventListener("keydown",e=>{ if(e.key!=="Enter") return;
+  if(e.target.id==="f-contact"){ e.preventDefault(); send(); }
+  if(e.target.id==="l-code"){ e.preventDefault(); act("l-enter"); }
+  if(e.target.id==="l-pin"){ e.preventDefault(); act("p-enter"); } });
+function act(a,b={dataset:{}}){
+  const id=b.dataset.id, r=id?db.reqs.find(x=>x.id===id):null;
+  switch(a){
+    case "close": return closeSheet();
+    case "back": return form ? renderForm() : closeSheet();
+    case "prices": return showPrices();
+    case "send": return send();
+    case "go": closeSheet(); view=b.dataset.view; renderAll(); window.scrollTo(0,0); return;
+    case "role": return setRole(b.dataset.role);
+    case "logout": auth[role]=false; LS.set("pkA-auth",auth); role="guest"; LS.set("pkA-role",role); view="book"; return renderAll();
+    case "reset": LS.del("pkA-db"); loadDb(); renderAll(); return toast(t("resetDone"));
+    case "l-code": loginPhone=(inner.querySelector("#l-phone")?.value||loginPhone).trim()||loginPhone; loginStep="code"; renderLogin(); setTimeout(()=>inner.querySelector("#l-code")?.focus({preventScroll:true}),50); return;
+    case "l-tg": return loggedIn("client");
+    case "l-enter": { const v=(inner.querySelector("#l-code")?.value||"").trim(); return /^\d{4}$/.test(v) ? loggedIn("client") : renderLogin(true); }
+    case "p-enter": { const v=(inner.querySelector("#l-pin")?.value||"").trim(); return v==="1234" ? loggedIn("admin") : renderPin(true); }
+    case "copy": return copyText(b.dataset.text);
+    case "ics": { const x=db.reqs.find(q=>q.id===id); if(x) downloadIcs(x); return; }
+    case "cancel":
+      if(armed!==id){ armed=id; clearTimeout(armTimer); armTimer=setTimeout(()=>{armed=null;renderViews()},4000); return renderViews(); }
+      armed=null; r.status="cancelled"; break;
+    case "pay": return openPay(id);
+    case "claim": { const m=b.dataset.m, list = payTarget==="debt" ? myReqs().filter(isDebt) : [db.reqs.find(x=>x.id===payTarget)];
+      list.forEach(x=>x.claimed=m); saveDb(); closeSheet(); renderAll(); return toast(t("claimSent")); }
+    case "prop-yes": { const p=r.proposal; r.date=p.date; r.start=p.start; r.c=p.c; r.price=lessonPrice(dOf(p.date),p.start,r.dur,r.players)+racketFee(r.rackets); r.proposal=null; r.status="accepted"; break; }
+    case "prop-no": r.proposal=null; r.status="cancelled"; break;
+    case "a-confirm": r.status="accepted"; break;
+    case "a-booked": r.status="confirmed"; r.courtBooked=true; break;
+    case "a-reject": r.status="unavailable"; r.proposal=null; break;
+    case "a-propose": return openPropose(id);
+    case "a-propick": { const d=days.find(x=>x.key===b.dataset.date), w=windows(d).find(x=>x.id===b.dataset.win);
+      r.proposal={date:b.dataset.date,start:+b.dataset.start,c:w.c}; saveDb(); closeSheet(); renderAll(); return; }
+    case "a-paid": r.paid=!r.paid; r.method=r.paid?(r.claimed||r.method||"cash"):null; if(!r.paid) r.claimed=null; break;
+    case "a-pm": r.method=b.dataset.m; break;
+    case "a-verify": r.paid=true; r.method=r.claimed; break;
+    case "a-client": openClient = openClient===id ? null : id; return renderClients();
+    case "addslot": return openAddSlot(+(b.dataset.day ?? sel));
+    case "s-save": return saveSlot();
+    case "s-del": { const wid=b.dataset.win; if(db.added.some(a=>a.id===wid)) db.added=db.added.filter(a=>a.id!==wid); else db.removed.push(wid);
+      applyDeltas(); saveDb(); closeSheet(); renderAll(); return toast(t("slotRemoved")); }
+    default: return;
+  }
+  saveDb(); renderAll();
+}
+inner.addEventListener("click",e=>{
+  const b=e.target.closest("button,[data-act]"); if(!b || b.disabled) return;
+  if(b.dataset.act) return act(b.dataset.act,b);
+  if(sheetMode==="slot"){ const f=slotForm;
+    if(b.dataset.sl) f.len=+b.dataset.sl; else if(b.dataset.sv){ f.v=b.dataset.sv; f.p=1; } else if(b.dataset.sp) f.p=+b.dataset.sp; else return;
+    f.err=""; return renderSlotForm(); }
+  if(!form) return;
+  const before=formCalc().total;
+  if(b.dataset.pl){ form.players=+b.dataset.pl; if(form.rackets>form.players) form.rackets=form.players; fixDuration(); }
+  else if(b.dataset.rk) form.rackets=+b.dataset.rk;
+  else if(b.dataset.st){ form.start=+b.dataset.st; fixDuration(); }
+  else if(b.dataset.du) form.dur=+b.dataset.du;
+  else return;
+  renderForm(true);
+  if(formCalc().total!==before) document.getElementById("f-total").classList.add("bump");
+});
+document.addEventListener("click",e=>{
+  if(sheet.contains(e.target)) return;
+  const tab=e.target.closest("[data-tab]"); if(tab){ view=tab.dataset.tab; renderAll(); window.scrollTo(0,0); return; }
+  const b=e.target.closest("[data-act]"); if(b && !b.disabled){ if(b.tagName==="A") return; e.preventDefault(); return act(b.dataset.act,b); }
+});
+function selectDay(i){ if(pick && pick.dayI!==i) pick=null; sel=i; renderAll(); const st=document.getElementById("strip"); centerIn(st, st.querySelector(`[data-day="${i}"]`), true); }
+document.getElementById("strip").addEventListener("click",e=>{ const b=e.target.closest("[data-day]"); if(b) selectDay(+b.dataset.day); });
+document.getElementById("lang").addEventListener("change",e=>{ lang=e.target.value; LS.set("pkA-lang",lang); renderAll(); if(form) renderForm(true); });
+const mq=matchMedia("(prefers-color-scheme: dark)");
+function setTheme(th){ document.documentElement.dataset.theme=th; const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content = th==="dark"?"#0A0F14":"#F2F1EA"; }
+setTheme(LS.get("pkA-theme", mq.matches?"dark":"light"));
+document.getElementById("theme").addEventListener("click",()=>{ const n=document.documentElement.dataset.theme==="dark"?"light":"dark"; setTheme(n); LS.set("pkA-theme",n); });
+
+
+/* ================= API for the guided tour (tour.js) ================= */
+let tourReqId=null;
+const tourReq = () => { let r=db.reqs.find(x=>x.id===tourReqId); if(!r){ r=db.reqs.find(x=>x.clientId===ME && ACTIVE.has(x.status) && x.status!=="confirmed") || db.reqs.find(x=>x.clientId===ME && x.status==="pending"); tourReqId=r&&r.id; } return r; };
+function firstSlot(){ for(const d of days){ const w=windows(d)[0]; if(w) return {d,w}; } return null; }
+window.PKA = {
+  lang: () => lang,
+  reset(){ if(sheet.classList.contains("open")) closeSheet(); LS.del("pkA-db"); loadDb(); auth={client:false,admin:false}; LS.set("pkA-auth",auth);
+    role="guest"; LS.set("pkA-role",role); view="book"; pick=null; armed=null; openClient=null; after=null; tourReqId=null; tourReq();
+    sel=(days.find(d=>windows(d).length)||days[0]).i; renderAll(); window.scrollTo(0,0); },
+  as(r){ if(r!=="guest"){ auth[r]=true; LS.set("pkA-auth",auth); } if(role!==r){ role=r; LS.set("pkA-role",r); renderAll(); } },
+  show(v){ if(sheet.classList.contains("open")) closeSheet(); view=v; renderAll(); window.scrollTo(0,0); },
+  pick(){ if(sheet.classList.contains("open")) closeSheet(); view="book"; const fs=firstSlot(); if(!fs) return; const lw=windows(fs.d).reduce((m,x)=>x.e-x.s>m.e-m.s?x:m); pick=null; setPick(fs.d.i, lw.id, null, 90); window.scrollTo(0,0); },
+  clear(){ pick=null; renderAll(); },
+  nudge(k){ nudge(k); },
+  block(){ return [...document.querySelectorAll(".pick")].find(e=>e.getClientRects().length) || null; },
+  corridor(){ return [...document.querySelectorAll(".fw2")].find(e=>e.getClientRects().length) || null; },
+  openForm({demo}={}){ window.PKA.pick(); if(!pick) return; const p=pick;
+    openForm(p.dayI, p.wid, p.start, p.dur);
+    if(demo && form){ form.name="Lucía Gómez"; form.contact="+34 600 111 222"; form.players=2; fixDuration(); form.comment="Nivel medio"; renderForm(); } },
+  openPay(){ openPay(myDebt()>0 ? "debt" : (myReqs().find(r=>r.status==="confirmed"&&!r.paid)||{}).id || "debt"); },
+  openAddSlot(){ if(sheet.classList.contains("open")) closeSheet(); openAddSlot(sel, 1080); },
+  stage(n){ const r=tourReq(); if(!r) return; r.status=["pending","accepted","confirmed"][n]; r.courtBooked=n===2; r.proposal=null; saveDb(); renderAll(); },
+  tourCard(v){ const r=tourReq(); return r ? document.querySelector(`#v-${v} [data-id="${r.id}"]`) : null; },
+};
+/* ================= render all ================= */
+function renderViews(){
+  if(view==="book"){ renderStrip(); renderDay(); renderWeek(); renderAside(); }
+  if(view==="reqs") renderGuestReqs();
+  if(view==="acc") renderAccount();
+  if(view==="queue") renderQueue();
+  if(view==="pay") renderPay();
+  if(view==="clients") renderClients();
+  if(view==="clubs") renderClubs();
+  db.reqs.forEach(r=>delete r.fresh);
+  renderPickBar();
+}
+function renderAll(){
+  document.documentElement.lang=lang; document.getElementById("lang").value=lang;
+  document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
+  renderChrome(); renderViews();
+}
+// optional review hooks for a normal tab (inside iframe srcdoc they are simply absent): ?lang=ru ?theme=dark ?role=client|admin #reqs
+let qp; try{ qp=new URLSearchParams(location.search); }catch(e){ qp=new URLSearchParams(); }
+if(qp.get("lang") && T[qp.get("lang")]) lang=qp.get("lang");
+if(qp.get("theme")) setTheme(qp.get("theme"));
+if(["client","admin"].includes(qp.get("role"))){ auth[qp.get("role")]=true; role=qp.get("role"); }
+sel = (days.find(d=>windows(d).length) || days[0]).i;
+if(location.hash==="#reqs") view = role==="client" ? "acc" : "reqs";
+renderAll();
+})();
+
+</script>
+<script>
+/* Экскурсия «Вариант 1 — Календарь»: шаги вызывают только функции варианта (window.PKA), без кликов по координатам. */
+(function(){
+  const A = () => window.PKA;
+  const desk = () => matchMedia("(min-width:1024px)").matches;
+  const q = s => document.querySelector(s);
+  window.PK_TOUR = {
+    id: "v1",
+    lang: () => A().lang(),
+    steps: [
+      { role:null, sel:null, go:()=>A().reset(),
+        title:{ru:"Вариант 1 — Календарь",uk:"Варіант 1 — Календар",es:"Opción 1 — Calendario",en:"Option 1 — Calendar"},
+        text:{ru:"Клиент открывает ссылку и сразу видит календарь на две недели со свободным временем. Покажем, как это выглядит для гостя, постоянного клиента и для вас.",
+              uk:"Клієнт відкриває посилання й одразу бачить календар на два тижні з вільним часом. Покажемо, як це виглядає для гостя, постійного клієнта і для вас.",
+              es:"El cliente abre el enlace y ve al momento un calendario de dos semanas con las horas libres. Veamos cómo lo ve un invitado, un cliente habitual y usted.",
+              en:"A client opens the link and right away sees a two-week calendar with free times. Let's see it as a guest, as a regular client and as you."} },
+      { role:"guest", go:()=>{ A().as("guest"); A().show("book"); A().clear(); }, sel:()=> A().corridor(),
+        title:{ru:"Сразу видно, что свободно",uk:"Одразу видно, що вільно",es:"Se ve al momento qué está libre",en:"You can see what's free at a glance"},
+        text:{ru:"Зелёная полоса — свободное время на конкретном корте, с отметками каждые 30 минут. Серое с надписью «Занято» выбрать нельзя.",
+              uk:"Зелена смуга — вільний час на конкретному корті, з позначками кожні 30 хвилин. Сіре з написом «Зайнято» обрати не можна.",
+              es:"La franja verde es tiempo libre en una pista concreta, con marcas cada 30 minutos. Lo gris con «Ocupado» no se puede elegir.",
+              en:"The green strip is free time on a specific court, marked every 30 minutes. Grey blocks marked “Busy” can't be chosen."} },
+      { role:"guest", go:()=>{ A().as("guest"); A().pick(); A().nudge(1); }, sel:()=> A().block(), wait:450,
+        title:{ru:"Потяните блок, чтобы выбрать время",uk:"Потягніть блок, щоб обрати час",es:"Arrastre el bloque para elegir la hora",en:"Drag the block to pick the time"},
+        text:{ru:"Клиент нажимает на зелёную полосу — появляется жёлтый блок тренировки с временем и ценой. Его можно тянуть пальцем или жать −30 / +30; внизу — длительность и кнопка «Записаться».",
+              uk:"Клієнт натискає на зелену смугу — з'являється жовтий блок тренування з часом і ціною. Його можна тягнути пальцем або тиснути −30 / +30; внизу — тривалість і кнопка «Записатися».",
+              es:"El cliente toca la franja verde y aparece un bloque amarillo con la hora y el precio. Puede arrastrarlo o usar −30 / +30; abajo elige la duración y pulsa «Reservar».",
+              en:"The client taps the green strip and a yellow lesson block appears with time and price. They drag it or use −30 / +30; below they pick the length and tap “Book”."} },
+      { role:"guest", go:()=>{ A().as("guest"); A().openForm({demo:true}); }, sel:"#sheet", wait:450,
+        title:{ru:"Заявка за минуту",uk:"Заявка за хвилину",es:"Solicitud en un minuto",en:"A request in a minute"},
+        text:{ru:"После «Записаться» открывается заявка с уже выбранным временем. Гость пишет имя и телефон или Telegram, цена считается сама — остаётся нажать «Отправить заявку».",
+              uk:"Після «Записатися» відкривається заявка з уже обраним часом. Гість пише ім'я та телефон або Telegram, ціна рахується сама — лишається натиснути «Надіслати заявку».",
+              es:"Tras «Reservar» se abre la solicitud con la hora ya elegida. El invitado escribe su nombre y teléfono o Telegram; el precio se calcula solo y pulsa «Enviar solicitud».",
+              en:"After “Book” the request opens with the chosen time already set. The guest adds a name and a phone or Telegram; the price is automatic, then “Send request”."} },
+      { role:"client", go:()=>{ A().as("client"); A().openForm({}); }, sel:"#sheet", wait:450,
+        title:{ru:"Постоянный клиент: вход и быстрая запись",uk:"Постійний клієнт: вхід і швидкий запис",es:"Cliente habitual: acceso y reserva rápida",en:"Regular client: log in and quick booking"},
+        text:{ru:"Постоянный клиент входит по номеру телефона и коду из SMS или через Telegram — без паролей. Он ставит блок в календаре, а имя и контакты в заявке уже заполнены.",
+              uk:"Постійний клієнт входить за номером телефону й кодом із SMS або через Telegram — без паролів. Ім'я та контакти вже заповнені, лишається обрати час.",
+              es:"El cliente habitual entra con su teléfono y un código por SMS o con Telegram, sin contraseñas. Su nombre y contacto ya están puestos; solo elige la hora.",
+              en:"A regular client logs in with their phone and an SMS code or with Telegram, no passwords. Their name and contact are already filled in; they just pick a time."} },
+      { role:"client", go:()=>{ A().as("client"); A().show("acc"); }, sel:()=>{ const m=q("#v-acc .req .pl-map"); return m ? m.closest(".req") : q("#v-acc .req"); },
+        title:{ru:"Мои записи: статус, адрес, карта",uk:"Мої записи: статус, адреса, мапа",es:"Mis clases: estado, dirección y mapa",en:"My lessons: status, address, map"},
+        text:{ru:"В кабинете клиент видит все свои записи и их статус, а сбоку — статистику тренировок и ваши заметки. У подтверждённой записи — адрес клуба, карта и «Как добраться».",
+              uk:"У кабінеті клієнт бачить усі свої записи та їхній статус. У підтвердженого запису — адреса клубу, мапа і кнопка «Як дістатися».",
+              es:"En su cuenta el cliente ve todas sus clases y su estado. En las confirmadas aparecen la dirección del club, el mapa y «Cómo llegar».",
+              en:"In their account the client sees every booking and its status. Confirmed ones show the club address, a map and a “Directions” button."} },
+      { role:"client", go:()=>{ A().as("client"); A().show("acc"); A().openPay(); }, sel:"#sheet", wait:450,
+        title:{ru:"Оплата",uk:"Оплата",es:"El pago",en:"Payment"},
+        text:{ru:"Вверху кабинета клиент видит, сколько осталось оплатить, и выбирает способ: наличные, Bizum или monobank (номер копируется одним нажатием). Потом жмёт «Я оплатил(а)», а вы подтверждаете.",
+              uk:"Угорі кабінету клієнт бачить, скільки лишилося сплатити, і обирає спосіб: готівка, Bizum або monobank (номер копіюється одним натисканням). Потім тисне «Я оплатив(ла)», а ви підтверджуєте.",
+              es:"Arriba de su cuenta el cliente ve cuánto le queda por pagar y elige cómo: efectivo, Bizum o monobank (el número se copia con un toque). Luego pulsa «Ya he pagado» y usted lo confirma.",
+              en:"At the top of their account the client sees what's left to pay and picks how: cash, Bizum or monobank (the number copies with one tap). Then they tap “I've paid” and you confirm it."} },
+      { role:"coach", go:()=>{ A().as("admin"); A().stage(0); A().show("queue"); }, sel:()=> A().tourCard("queue"),
+        title:{ru:"Вы: новые заявки",uk:"Ви: нові заявки",es:"Usted: solicitudes nuevas",en:"You: new requests"},
+        text:{ru:"Вы входите по PIN-коду. Здесь все новые заявки: кто, когда, на каком корте и сколько стоит. Можно подтвердить, отклонить или предложить другое время.",
+              uk:"Ви входите за PIN-кодом. Тут усі нові заявки: хто, коли, на якому корті і скільки коштує. Можна підтвердити, відхилити або запропонувати інший час.",
+              es:"Usted entra con su PIN. Aquí están todas las solicitudes nuevas: quién, cuándo, en qué pista y cuánto cuesta. Puede confirmar, rechazar o proponer otra hora.",
+              en:"You log in with a PIN. Here are all new requests: who, when, which court and the price. You can confirm, decline or suggest another time."} },
+      { role:"coach", go:()=>{ A().as("admin"); A().stage(1); A().show("queue"); }, sel:()=> A().tourCard("queue"),
+        title:{ru:"Подтверждение",uk:"Підтвердження",es:"Confirmar",en:"Confirming"},
+        text:{ru:"Вы нажали «Подтвердить» — клиент видит «время принято». Когда забронируете корт в клубе, нажимаете «Корт забронирован».",
+              uk:"Ви натиснули «Підтвердити» — клієнт бачить «час прийнято». Коли забронюєте корт у клубі, натискаєте «Корт заброньовано».",
+              es:"Ha pulsado «Confirmar»: el cliente ve «hora aceptada». Cuando reserve la pista en el club, pulse «Pista reservada».",
+              en:"You tapped “Confirm”: the client sees “time accepted”. Once you book the court at the club, tap “Court booked”."} },
+      { role:"client", go:()=>{ A().stage(2); A().as("client"); A().show("acc"); }, sel:()=> A().tourCard("acc"),
+        title:{ru:"Клиент сразу видит ответ",uk:"Клієнт одразу бачить відповідь",es:"El cliente ve la respuesta al momento",en:"The client sees it right away"},
+        text:{ru:"Как только вы отметили корт, у клиента статус «Подтверждено», а ещё адрес, карта и кнопка «В календарь».",
+              uk:"Щойно ви відмітили корт, у клієнта статус «Підтверджено», а ще адреса, мапа і кнопка «У календар».",
+              es:"En cuanto marca la pista, el cliente ve «Confirmada», con la dirección, el mapa y «Añadir al calendario».",
+              en:"As soon as you mark the court, the client sees “Confirmed” plus the address, a map and “Add to calendar”."} },
+      { role:"coach", go:()=>{ A().as("admin"); A().show("pay"); }, sel:()=> (q("#v-pay [data-act=a-verify]")||q("#v-pay .span2")).closest(".panel"),
+        title:{ru:"Оплаты и должники",uk:"Оплати та боржники",es:"Pagos y deudas",en:"Payments and who owes"},
+        text:{ru:"Кто отметил оплату — здесь, вы нажимаете «Подтвердить оплату». На этом же экране доход за неделю и месяц и кто сколько должен.",
+              uk:"Хто відмітив оплату — тут, ви натискаєте «Підтвердити оплату». На цьому ж екрані дохід за тиждень і місяць і хто скільки винен.",
+              es:"Quien avisó de su pago aparece aquí y usted pulsa «Confirmar pago». En la misma pantalla: ingresos de la semana y del mes y quién debe cuánto.",
+              en:"Clients who marked a payment show up here and you tap “Confirm payment”. The same screen shows weekly and monthly income and who owes what."} },
+      { role:"coach", go:()=>{ A().as("admin"); A().show("book"); A().openAddSlot(); }, sel:"#sheet", wait:450,
+        title:{ru:"Свободное время задаёте вы",uk:"Вільний час задаєте ви",es:"Usted decide las horas libres",en:"You set the free times"},
+        text:{ru:"Вы добавляете свободное окно: день, время, клуб и номер корта. Клиенты сразу видят его в календаре.",
+              uk:"Ви додаєте вільне вікно: день, час, клуб і номер корту. Клієнти одразу бачать його в календарі.",
+              es:"Usted añade un hueco libre: día, hora, club y número de pista. Los clientes lo ven al momento en el calendario.",
+              en:"You add a free slot: day, time, club and court number. Clients see it in the calendar straight away."} },
+      { role:null, sel:null, go:()=>{ A().as("guest"); A().show("book"); },
+        title:{ru:"Кому подходит Вариант 1",uk:"Кому підходить Варіант 1",es:"Para quién es la Opción 1",en:"Who Option 1 is for"},
+        text:{ru:"Календарь удобен, когда у вас много окон в разных клубах: клиент сам видит всю неделю и выбирает время. Вам остаётся подтверждать заявки и отмечать оплату.",
+              uk:"Календар зручний, коли у вас багато вікон у різних клубах: клієнт сам бачить увесь тиждень і обирає час. Вам лишається підтверджувати заявки й відмічати оплату.",
+              es:"El calendario va bien cuando tiene muchas horas libres en varios clubes: el cliente ve toda la semana y elige. Usted solo confirma solicitudes y marca pagos.",
+              en:"The calendar works best when you have many free times across clubs: clients see the whole week and choose. You just confirm requests and mark payments."} }
+    ]
+  };
+})();
+</script>
+<script>
+/* PadelKrat tour — пошаговая экскурсия поверх варианта.
+ *
+ * Вариант объявляет шаги ДО этого скрипта:
+ *   window.PK_TOUR = {
+ *     id: 'v1',                       // ключ для «уже смотрел»
+ *     lang: () => 'ru',               // текущий язык варианта (ru|uk|es|en), необязательно
+ *     steps: [{
+ *       role: 'guest'|'client'|'coach'|null,   // плашка «Глазами: …»
+ *       sel: '#slots' | () => Element | null,  // что подсветить; null — окно по центру
+ *       go: () => {...},              // действие перед шагом (переключить роль, открыть экран); может вернуть Promise
+ *       title: {ru, uk, es, en},
+ *       text:  {ru, uk, es, en},
+ *       wait: 350                     // мс после go(), по умолчанию 350
+ *     }]
+ *   };
+ * API: PKTour.start(), PKTour.stop(). Кнопка «?» в углу запускает заново.
+ * Первый показ — автоматически (если родитель не запретил через #notour).
+ */
+(function () {
+  const T = window.PK_TOUR;
+  if (!T || !T.steps || !T.steps.length) return;
+
+  const UI = {
+    ru: { next: 'Дальше', prev: 'Назад', done: 'Понятно', skip: 'Пропустить', help: 'Как это работает', of: 'из',
+          eyes: 'Глазами:', guest: 'Гость', client: 'Постоянный клиент', coach: 'Тренер (вы)' },
+    uk: { next: 'Далі', prev: 'Назад', done: 'Зрозуміло', skip: 'Пропустити', help: 'Як це працює', of: 'з',
+          eyes: 'Очима:', guest: 'Гість', client: 'Постійний клієнт', coach: 'Тренер (ви)' },
+    es: { next: 'Siguiente', prev: 'Atrás', done: 'Entendido', skip: 'Saltar', help: 'Cómo funciona', of: 'de',
+          eyes: 'Vista de:', guest: 'Invitado', client: 'Cliente habitual', coach: 'Entrenador (tú)' },
+    en: { next: 'Next', prev: 'Back', done: 'Got it', skip: 'Skip', help: 'How it works', of: 'of',
+          eyes: 'Viewing as:', guest: 'Guest', client: 'Regular client', coach: 'Coach (you)' },
+  };
+  const ROLE_COLOR = { guest: '#7c8aa0', client: '#2f80ed', coach: '#f2994a' };
+
+  const css = `
+  .pkt-dim{position:fixed;inset:0;z-index:2147483000;pointer-events:auto}
+  .pkt-hole{position:fixed;z-index:2147483001;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,10,14,.62),0 0 0 3px #d4f53c;
+    transition:all .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .pkt-hole.none{width:0!important;height:0!important;left:50%!important;top:40%!important;box-shadow:0 0 0 9999px rgba(8,10,14,.62)}
+  .pkt-card{position:fixed;z-index:2147483002;width:min(360px,calc(100vw - 24px));background:#fff;color:#111;border-radius:16px;
+    padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+    transition:top .32s cubic-bezier(.2,.8,.2,1),left .32s cubic-bezier(.2,.8,.2,1)}
+  .pkt-role{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.02em;
+    padding:4px 10px;border-radius:999px;color:#fff;margin-bottom:8px}
+  .pkt-title{font-weight:800;font-size:17px;margin:0 0 4px}
+  .pkt-text{margin:0;color:#333}
+  .pkt-foot{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .pkt-count{font-size:12px;color:#888;margin-right:auto}
+  .pkt-btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 14px system-ui,sans-serif;cursor:pointer}
+  .pkt-next{background:#111;color:#fff}.pkt-prev{background:#eee;color:#111}
+  .pkt-skip{background:none;color:#888;padding:0 6px;min-height:32px;font-weight:600}
+  .pkt-dots{display:flex;gap:4px;margin:10px 0 0}.pkt-dots i{flex:1;height:3px;border-radius:2px;background:#e5e5e5}
+  .pkt-dots i.on{background:#111}
+  .pkt-help{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(84px,calc(env(safe-area-inset-bottom) + 84px));
+    z-index:2147482999;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:0;background:#d4f53c;color:#111;
+    font:800 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:8px}
+  .pkt-help b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#111;color:#d4f53c}
+  @media (prefers-reduced-motion:reduce){.pkt-hole,.pkt-card{transition:none}}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  const L = () => { const l = (T.lang && T.lang()) || 'ru'; return UI[l] ? l : 'ru'; };
+  const tx = (o) => (o && (o[L()] || o.ru || o.es || o.en)) || '';
+  const KEY = 'pk-tour-seen-' + (T.id || 'x');
+  let i = 0, dim, hole, card, onResize;
+
+  const help = document.createElement('button');
+  help.className = 'pkt-help'; help.type = 'button';
+  const paintHelp = () => { help.innerHTML = `<b>?</b>${UI[L()].help}`; };
+  paintHelp(); help.onclick = () => start();
+  document.body.appendChild(help);
+  setInterval(paintHelp, 1500); // язык варианта мог смениться
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const target = (s) => {
+    if (!s.sel) return null;
+    const el = typeof s.sel === 'function' ? s.sel() : document.querySelector(s.sel);
+    return el && el.getClientRects().length ? el : null;
+  };
+
+  function place(el) {
+    const vw = innerWidth, vh = innerHeight, pad = 8, gap = 14;
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    if (!el) {
+      hole.classList.add('none');
+      card.style.left = Math.max(12, (vw - cw) / 2) + 'px';
+      card.style.top = Math.max(12, (vh - ch) / 2) + 'px';
+      return;
+    }
+    hole.classList.remove('none');
+    let r = el.getBoundingClientRect();
+    const x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad);
+    const w = Math.min(vw - x - 4, r.width + pad * 2), h = Math.min(vh - y - 4, r.height + pad * 2);
+    Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    let top, left = Math.min(Math.max(12, x + w / 2 - cw / 2), vw - cw - 12);
+    if (y + h + gap + ch < vh - 8) top = y + h + gap;            // снизу
+    else if (y - gap - ch > 8) top = y - gap - ch;               // сверху
+    else if (x + w + gap + cw < vw - 8) { left = x + w + gap; top = Math.min(Math.max(12, y), vh - ch - 12); } // справа
+    else if (x - gap - cw > 8) { left = x - gap - cw; top = Math.min(Math.max(12, y), vh - ch - 12); }        // слева
+    else {                                                       // блок выше экрана: карточка снизу, подсветка — только над ней
+      top = vh - ch - 12;
+      hole.style.height = Math.max(48, top - gap - y) + 'px';
+    }
+    card.style.left = left + 'px'; card.style.top = top + 'px';
+  }
+
+  async function show(n) {
+    i = Math.max(0, Math.min(n, T.steps.length - 1));
+    const s = T.steps[i], u = UI[L()];
+    if (s.go) { try { await s.go(); } catch (e) { console.warn('tour go', e); } await sleep(s.wait ?? 350); }
+    const el = target(s);
+    if (el) {
+      const tall = el.getBoundingClientRect().height > innerHeight * 0.5;
+      el.scrollIntoView({ block: tall ? 'start' : 'center', inline: 'nearest' });
+      await sleep(260);
+    }
+    const role = s.role ? `<div class="pkt-role" style="background:${ROLE_COLOR[s.role]}">${u.eyes} ${u[s.role]}</div>` : '';
+    const last = i === T.steps.length - 1;
+    card.innerHTML = `${role}<p class="pkt-title">${tx(s.title)}</p><p class="pkt-text">${tx(s.text)}</p>
+      <div class="pkt-dots">${T.steps.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="pkt-foot"><span class="pkt-count">${i + 1} ${u.of} ${T.steps.length}</span>
+      ${last ? '' : `<button class="pkt-btn pkt-skip" data-a="x">${u.skip}</button>`}
+      ${i ? `<button class="pkt-btn pkt-prev" data-a="p">${u.prev}</button>` : ''}
+      <button class="pkt-btn pkt-next" data-a="n">${last ? u.done : u.next}</button></div>`;
+    place(el);
+    card.querySelector('.pkt-next').focus({ preventScroll: true });
+  }
+
+  function start() {
+    stop();
+    dim = document.createElement('div'); dim.className = 'pkt-dim';
+    hole = document.createElement('div'); hole.className = 'pkt-hole';
+    card = document.createElement('div'); card.className = 'pkt-card'; card.setAttribute('role', 'dialog');
+    document.body.append(dim, hole, card);
+    help.style.display = 'none';
+    card.onclick = (e) => {
+      const a = e.target.closest('[data-a]'); if (!a) return;
+      if (a.dataset.a === 'n') (i === T.steps.length - 1 ? stop() : show(i + 1));
+      if (a.dataset.a === 'p') show(i - 1);
+      if (a.dataset.a === 'x') stop();
+    };
+    onResize = () => place(target(T.steps[i]));
+    addEventListener('resize', onResize);
+    addEventListener('keydown', onKey);
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    show(0);
+  }
+  function onKey(e) {
+    if (!card) return;
+    if (e.key === 'Escape') stop();
+    if (e.key === 'ArrowRight') (i === T.steps.length - 1 ? stop() : show(i + 1));
+    if (e.key === 'ArrowLeft' && i) show(i - 1);
+  }
+  function stop() {
+    [dim, hole, card].forEach((n) => n && n.remove());
+    dim = hole = card = null;
+    if (onResize) removeEventListener('resize', onResize);
+    removeEventListener('keydown', onKey);
+    help.style.display = '';
+    if (T.onEnd) try { T.onEnd(); } catch (e) {}
+  }
+
+  window.PKTour = { start, stop };
+  let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+  if (!seen && !/notour/.test(location.hash)) setTimeout(start, 700);
+})();
+
+</script>
+</body>
+</html>
