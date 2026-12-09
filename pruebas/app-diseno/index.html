@@ -689,7 +689,7 @@ function nav(n){
 }
 function renderBar(){
   var b=document.getElementById("bar");b.textContent="";
-  (function(){var nw=new Date();nw.setHours(0,0,0,0);var mv=mon(S.date).getTime(),mn=mon(nw).getTime(),wk=mv===mn?((nw.getDay()+6)%7+1)/7:mv<mn?1:0;if(!b.__wk){b.__wk=1;b.style.setProperty("--wk","0");requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.setProperty("--wk",""+wk)})})}else b.style.setProperty("--wk",""+wk)})();
+  (function(){var nw=new Date();nw.setHours(0,0,0,0);var now2=new Date(),mv=mon(S.date).getTime(),mn=mon(nw).getTime(),wk=mv===mn?((nw.getDay()+6)%7+(now2.getHours()*60+now2.getMinutes())/1440)/7:mv<mn?1:0;if(!b.__wk){b.__wk=1;b.style.setProperty("--wk","0");requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.setProperty("--wk",""+wk)})})}else b.style.setProperty("--wk",""+wk)})();
   var nReq=S.owner?pendingItems().filter(function(i){return i.status==="pendiente"&&future(i)}).length:0;
   var pc=S.owner?S.events.filter(function(e){return (e.status==="cancelar"||e.status==="mover"||accE(e))&&future(e)}).length+overlaps().length:0;
   var mc=S.owner?0:myCount();
