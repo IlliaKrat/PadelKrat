@@ -844,7 +844,7 @@ function onEvent(x){
   if(!S.owner&&x.k==="ev"&&x.e.type==="pista"){onFree(x.e.date,x.start,x.start+x.dur);return}
   if(S.owner&&x.k==="ev"&&x.e.type==="ocupado"){var o=x.e;
     openEvent({date:o.date,start:x.start,dur:Math.min(x.dur,90),type:"clase",place:defPlace(o.date),status:"aceptada"},true,
-      h("div",{class:"acts"},h("button",{class:"btn grow",type:"button",onclick:function(){closeSheet();openEvent(o,false)}},T("Busy")+" ✎"),(function(){var armed=false,b=h("button",{class:"btn dng",type:"button",onclick:function(){if(!armed){armed=true;b.textContent=T("Tap again to delete");return}closeSheet();toast(T("Deleted"));delEvent(o).catch(function(){})}},"🗑 "+T("Delete busy"));return b})()));return}
+      h("button",{class:"btn",type:"button",onclick:function(){closeSheet();openEvent(o,false)}},T("Busy")+" ✎"));return}
   if(S.owner&&x.k==="ev"&&x.e.type==="pista"&&x.e.status!=="cancelar"){var p=x.e;
     openEvent(p,false,h("button",{class:"btn",type:"button",onclick:function(){closeSheet();openEvent({date:p.date,start:x.start,dur:Math.min(x.dur,90),type:"clase",place:"one",court:p.court,status:"confirmada"},true)}},T("+ Lesson on this court")));return}
   if(S.owner){if(x.k==="pend")openRequests();else openEvent(x.e,false)}
