@@ -553,8 +553,8 @@ function paySummaryBox(compact){
     var note=(s.by.pagado?T("No method")+": "+s.by.pagado+" € · ":"")+T("By lesson date")+(per==="all"?" · "+T("Counting since")+" "+dayStr(DEBT_FROM):"");
     if(compact){
       box.appendChild(per2);
-      box.appendChild(h("div",{class:"stgrid",style:"grid-template-columns:repeat(2,1fr);margin:4px 0"},b(s.tot,T("Collected")),b(s.pend,T("Pending to collect"))));
-      box.appendChild(h("div",{class:"sub",text:T("Cash")+" "+s.by.efectivo+" € · "+T("Card")+" "+s.by.tarjeta+" € · "+T("Monobank")+" "+s.by.monobank+" € · "+s.cnt+" "+T("Paid lessons").toLowerCase()}));
+      box.appendChild(h("div",{class:"stgrid"},b(s.by.efectivo,"💶 "+T("Cash")),b(s.by.tarjeta,"💳 "+T("Card")),b(s.by.monobank,"📱 "+T("Monobank"))));
+      box.appendChild(h("div",{class:"sub",style:"margin:2px 0 4px;font-weight:600",text:T("Collected")+" "+s.tot+" € · "+T("Pending to collect")+" "+s.pend+" € · "+s.cnt+" "+T("Paid lessons").toLowerCase()}));
       box.appendChild(h("div",{class:"sub",text:note}));return}
     box.appendChild(per2);
     box.appendChild(h("div",{class:"stgrid"},b(s.by.efectivo,T("Cash")),b(s.by.tarjeta,T("Card")),b(s.by.monobank,T("Monobank")),b(s.tot,T("Collected")),b(s.pend,T("Pending to collect")),b(s.cnt,T("Paid lessons"),1)));
