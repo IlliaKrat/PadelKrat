@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>PadelKrat Schedule</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<html lang="en"><head><meta charset="utf-8"><title>PadelKrat · Agenda</title><meta name="theme-color" content="#0a3350"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<script>(function(){var d=document.documentElement;function sys(){try{return window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch(e){return"dark"}}
+function get(){var v=null;try{v=localStorage.getItem("agenda-theme")}catch(e){}return v==="light"||v==="dark"?v:sys()}
+function apply(t){d.setAttribute("data-theme",t);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute("content",t==="dark"?"#071e2e":"#0a3350")}
+window.PK_THEME={get:function(){return d.getAttribute("data-theme")||get()},set:function(t){try{localStorage.setItem("agenda-theme",t)}catch(e){}apply(t)},toggle:function(){var t=this.get()==="dark"?"light":"dark";this.set(t);return t}};
+apply(get());try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",function(){var v=null;try{v=localStorage.getItem("agenda-theme")}catch(e){}if(!v)apply(sys())})}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -105,15 +110,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ev.entreno{background:var(--ent);color:var(--ent-ink)}
 .ev.ocupado{background:var(--occ);color:var(--occ-ink)}
 .ev.nop{background:var(--occ);color:var(--occ-ink)}
-.ev.acc{border:1px dashed var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ev.acc{border:2px solid rgba(7,30,46,.8);box-shadow:none}
 .ev.pistaok{background:var(--free);color:var(--free-ink);border:2px solid var(--one)}
 .ev.pistaok b,.ev.pistaok span{white-space:normal;overflow:visible;text-align:center}
 .ev.pistaok{text-align:center;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .ev.pistaok.half{left:50%}
-.ev.canc{border:1px dashed var(--danger);box-shadow:inset 0 0 0 2px rgba(229,72,77,.35)}
+.ev.canc{border:2px solid #ff4d4f;box-shadow:none}
 .ev.pend{background:repeating-linear-gradient(45deg,var(--pq1),var(--pq1) 7px,var(--pq2) 7px,var(--pq2) 14px);color:var(--pq-ink);border:2px dashed var(--pq-line)}
 .ev.pend b{text-shadow:0 0 3px var(--pq2),0 0 3px var(--pq2)}
-.ev.mine{outline:2px solid var(--mine);outline-offset:-1px;z-index:3}
+.ev.mine{outline:0;z-index:3}
+.ev.mine::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--lime,#d4ff3a);box-shadow:0 0 0 1.5px rgba(7,30,46,.75)}
 .nowline{position:absolute;left:0;right:0;height:2px;background:#e5484d;z-index:4;pointer-events:none}
 .nowline::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d}
 /* month */
@@ -178,6 +184,164 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 details.pr summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px}
 .hd .xl{display:block;font-size:8px;line-height:1.2;font-weight:600;letter-spacing:.02em;color:var(--xiri);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col.xd{background:color-mix(in srgb,var(--xiri) 7%,transparent)}.mc.xd{box-shadow:inset 0 3px 0 var(--xiri)}
+.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.stb{background:var(--line2);border-radius:12px;padding:8px 4px;text-align:center}.stb b{display:block;font-size:17px}.stb small{color:var(--muted);font-size:11px}
+
+/* ===== REDISEÑO "pista" ===== */
+:root{
+  --bg:#eef2f5;--surface:#fff;--ink:#0d2233;--muted:#5b6b7a;--line:#d6dee6;--line2:#e9eef2;
+  --accent:#0b5d86;--accent-ink:#fff;--lime:#d4ff3a;--court:#0a3350;--court2:#0e4a6e;
+  --one:#a9c4ee;--one-ink:#0b2a5c;--xiri:#7ad9e0;--xiri-ink:#06383f;--urb:#3d6fc4;--urb-ink:#fff;--upv:#e3a3a3;--upv-ink:#4a1717;
+  --ent:#7b62b8;--occ:#dde1e5;--occ-ink:#5a636c;--free:#eaf6ec;--free-line:#8cc79a;--free-ink:#1d5a2c;
+  --shadow:0 10px 30px rgba(10,51,80,.18);--sh1:0 1px 2px rgba(10,51,80,.08),0 2px 8px rgba(10,51,80,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08141d;--surface:#0f1e2b;--line:#213445;--line2:#172a3a;--accent:#5cc6ea;--court:#06202f;--court2:#0a3249;--occ:#2a3743;--shadow:0 10px 30px rgba(0,0,0,.55)}}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+/* cabecera */
+body::before{background:var(--court)}
+.bar{background:linear-gradient(135deg,var(--court) 0%,var(--court2) 100%);border-bottom:0;color:#fff;position:relative;
+  box-shadow:0 4px 18px rgba(10,51,80,.25);padding-top:10px;padding-bottom:10px}
+.bar::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.5'%3E%3Crect x='4' y='4' width='112' height='52'/%3E%3Cpath d='M60 4v52M4 30h112M30 4v52M90 4v52'/%3E%3C/g%3E%3C/svg%3E") right -20px center/120px 60px repeat-x;pointer-events:none;opacity:.9;mask-image:linear-gradient(90deg,transparent 35%,#000);-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.bar::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--wkpx,calc(28px*min(1,var(--wk,1)*100) + var(--wk,1)*(100% - 28px)));background:linear-gradient(90deg,var(--lime),rgba(212,255,58,.55));border-radius:0 3px 3px 0;transition:width .9s cubic-bezier(.22,.8,.2,1)}
+.bar>*{position:relative}
+.bar .title{color:#fff;font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:9px}
+.bar .title::before{content:"";width:28px;height:28px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23d4ff3a'/%3E%3Cpath d='M5.5 14c8 2 12 8 11 21M34.5 26c-8-2-12-8-11-21' fill='none' stroke='%230b3a5a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.bar .sub{color:rgba(255,255,255,.72);font-size:11.5px;letter-spacing:.02em;margin-top:1px}
+.bar .btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:11px;backdrop-filter:blur(4px);transition:background .15s}
+.bar .btn:hover{background:rgba(255,255,255,.2)}
+.bar .btn.pri{background:var(--lime);color:#0a2a3d;border-color:var(--lime);font-weight:600}
+.bar .seg{background:rgba(255,255,255,.12)}
+.bar .seg button{color:rgba(255,255,255,.8)}
+.bar .seg button[aria-pressed="true"]{background:#fff;color:var(--court);box-shadow:var(--sh1)}
+.bar .sub,.bar span.sub{color:rgba(255,255,255,.8)}
+.bar .row>span,.bar .row>div:not(.legend):not(.grow){color:#fff}
+.bar select{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.bar .lg{color:rgba(255,255,255,.85)}
+.bar .lg i{border:1px solid rgba(255,255,255,.35)}
+.badge{background:#ef4444;box-shadow:0 0 0 2px var(--court)}.badge.pg{background:#3b82f6;color:#fff}.badge.rq{background:var(--lime);color:#0a2a3d}
+/* botones */
+.btn{border-radius:11px;box-shadow:var(--sh1);transition:transform .08s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#0e6c9b,#0a5880);border-color:#0a5880;box-shadow:0 2px 8px rgba(11,93,134,.35);font-weight:600}
+.btn.dng{background:transparent}
+.fab{background:var(--lime);color:#0a2a3d;box-shadow:0 8px 24px rgba(10,51,80,.35);font-weight:700;letter-spacing:.01em}
+.chip{background:var(--surface);transition:all .12s}
+.chip[aria-pressed="true"]{background:var(--court);border-color:var(--court);color:#fff;box-shadow:inset 0 -2px 0 var(--lime)}
+/* calendario */
+.wk .hd{background:var(--surface);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em;font-size:9.5px;padding:6px 0}
+.wk .hd b{font-size:15px;margin-top:2px;text-transform:none;letter-spacing:0}
+.wk .hd.today b{background:var(--court);color:var(--lime);padding:1px 9px;box-shadow:0 2px 6px rgba(10,51,80,.3)}
+.col{background-image:linear-gradient(rgba(10,51,80,.14) 1px,transparent 1px),linear-gradient(rgba(10,51,80,.05) 1px,transparent 1px)}
+.col.past{background-color:#f4f6f8}
+.ev{border-radius:7px;border:0;box-shadow:0 1px 2px rgba(10,51,80,.25),inset 3px 0 0 rgba(0,0,0,.22);padding:2px 2px 2px 5px}
+.ev b{font-weight:600}
+.ev.acc{border:2px solid rgba(7,30,46,.8);box-shadow:none}
+.ev.canc{border:2px solid #ff4d4f;box-shadow:none;background-image:repeating-linear-gradient(135deg,rgba(255,77,79,.22) 0 6px,transparent 6px 12px)}
+.ev.pistaok{border:2px solid var(--one);border-radius:7px}
+.ev.mine{outline:0}
+.free{border-radius:8px;background:linear-gradient(180deg,#f1faf3,#e4f4e8);border:1.5px dashed var(--free-line);transition:transform .12s,box-shadow .12s}
+.free:hover{filter:none;transform:translateY(-1px);box-shadow:var(--sh1)}
+.nowline,.nowline::before{background:#ef4444}
+.mc{border-radius:11px;box-shadow:var(--sh1);border-color:var(--line2)}
+.mc.today{border-color:var(--court);box-shadow:0 0 0 2px var(--lime),var(--sh1)}
+.mchip{border:0;border-radius:4px}
+.strip{border-radius:6px}
+/* tarjetas y hojas */
+.card{border-radius:16px;box-shadow:var(--sh1);border-color:var(--line2)}
+.ov{background:rgba(6,24,38,.55);backdrop-filter:blur(3px)}
+.sheet{border-radius:22px 22px 0 0;border-top:4px solid var(--lime)}
+@media(min-width:600px){.sheet{border-radius:22px;border-top:4px solid var(--lime)}}
+.sheet h2{font-size:20px;color:var(--court);display:flex;align-items:center;gap:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet h2{color:#fff}}
+.f label{font-weight:500;letter-spacing:.02em;text-transform:uppercase;font-size:10.5px}
+.f input,.f select,.f textarea{background:var(--bg);border-radius:11px;transition:border-color .15s,box-shadow .15s}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,93,134,.18)}
+.item{padding:12px 0}
+.st{font-weight:500}
+.st.ok{background:#dff3e4}
+.stb{background:linear-gradient(180deg,var(--line2),#fff0);border:1px solid var(--line2);border-radius:14px;padding:10px 4px}
+.stb b{font-family:"Space Grotesk",sans-serif;font-size:20px;color:var(--court)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stb b{color:var(--lime)}}
+.toast{background:var(--court);color:#fff;border-left:4px solid var(--lime);border-radius:12px;box-shadow:var(--shadow)}
+.pk{border-radius:18px}.pk-c{border-radius:10px}.pk-c.sel{background:var(--court);color:var(--lime)}.pk-c.today{box-shadow:inset 0 0 0 2px var(--lime)}
+.notice{border-radius:12px;border-left:4px solid #f5a524}
+.sheet::-webkit-scrollbar,.scroller::-webkit-scrollbar{width:6px}.scroller::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+@media(min-width:900px){.wk{max-width:1100px;margin:0 auto}.bar{padding-left:max(24px,calc((100vw - 1100px)/2));padding-right:max(24px,calc((100vw - 1100px)/2))}}
+.bar .sub.grow{color:#fff!important}
+.sheet a,.sheet .btn a{color:var(--accent);font-weight:600;text-decoration:none}
+
+/* ===== TEMA OSCURO (por defecto / sistema / interruptor) ===== */
+:root[data-theme="light"]{color-scheme:light;--past:#f4f6f8;--fg1:#f1faf3;--fg2:#e4f4e8;--gridA:rgba(10,51,80,.14);--gridB:rgba(10,51,80,.05);--h2:var(--court);--num:var(--court);--onbadge:#fff}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#08151f;--surface:#0f2230;--ink:#e8f0f6;--muted:#9fb2c2;--line:#27404f;--line2:#1b3040;
+  --accent:#5cc6ea;--accent-ink:#04222e;--danger:#ff8f86;--lime:#d4ff3a;--court:#061b2a;--court2:#0a2f46;
+  --one:#4a74bd;--one-ink:#fff;--xiri:#1f9fae;--xiri-ink:#02222a;--urb:#3b64b8;--urb-ink:#fff;--upv:#b05a61;--upv-ink:#fff;
+  --ent:#7a63bb;--ent-ink:#fff;--occ:#24384a;--occ-ink:#aebdca;
+  --free:#10301f;--free-line:#3f8f58;--free-ink:#a6e8b9;--pend:#5c4a12;--pend-ink:#ffe9a8;--mine:#d4ff3a;
+  --pq1:#b8620a;--pq2:#3b2810;--pq-ink:#ffe3b8;--pq-line:#ffb74d;
+  --shadow:0 12px 34px rgba(0,0,0,.55);--sh1:0 1px 2px rgba(0,0,0,.35),0 2px 10px rgba(0,0,0,.25);
+  --past:#0b1c29;--fg1:#123624;--fg2:#0e2c1e;--gridA:rgba(150,200,230,.16);--gridB:rgba(150,200,230,.06);--h2:#fff;--num:var(--lime);--onbadge:#04222e}
+.col{background-image:linear-gradient(var(--gridA) 1px,transparent 1px),linear-gradient(var(--gridB) 1px,transparent 1px)!important}
+.col.past{background-color:var(--past)}
+.free{background:linear-gradient(180deg,var(--fg1),var(--fg2))}
+.sheet h2{color:var(--h2)}.stb b{color:var(--num)}
+.stb{background:linear-gradient(180deg,var(--line2),transparent)}
+.st.ok{background:var(--free);color:var(--free-ink)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:inset 0 -2px 0 var(--lime)}
+:root[data-theme="light"] .chip[aria-pressed="true"]{background:var(--court);border-color:var(--court);color:#fff}
+.btn.pri{color:var(--accent-ink)}
+:root[data-theme="light"] .btn.pri{color:#fff}
+:root[data-theme="dark"] .btn.pri{background:linear-gradient(180deg,#6fd0f0,#4bb8dc);border-color:#4bb8dc}
+.f input,.f select,.f textarea{background:var(--bg);color:var(--ink)}
+.f input::placeholder,.f textarea::placeholder{color:var(--muted)}
+select option{background:var(--surface);color:var(--ink)}
+.ev.mine{outline:0}
+.ev .bd{background:rgba(255,255,255,.75)}
+:root[data-theme="dark"] .ev{box-shadow:0 1px 2px rgba(0,0,0,.4),inset 3px 0 0 rgba(0,0,0,.3)}
+:root[data-theme="dark"] .ev.pistaok{background:var(--free);color:var(--free-ink);border-color:var(--one)}
+:root[data-theme="dark"] .badge{box-shadow:0 0 0 2px var(--court)}
+:root[data-theme="dark"] .toast{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--lime)}
+:root[data-theme="dark"] .ov{background:rgba(2,10,16,.68)}
+:root[data-theme="dark"] .sheet a,:root[data-theme="dark"] .sheet .btn a{color:var(--accent)}
+:root[data-theme="dark"] .pk-c{background:var(--line2)}
+:root[data-theme="dark"] .pk-c.sel{background:var(--accent);color:var(--accent-ink)}
+:root[data-theme="dark"] .mc{background:var(--surface);border-color:var(--line)}
+:root[data-theme="dark"] .mc.today{border-color:var(--accent)}
+:root[data-theme="dark"] .wk .hd.today b{background:var(--lime);color:#06202e}
+:root[data-theme="dark"] .fab{color:#06202e}
+:root[data-theme="dark"] .notice{background:var(--pend);color:var(--pend-ink)}
+:root[data-theme="dark"] .scroller::-webkit-scrollbar-thumb{background:var(--line)}
+.bar .btn.thm{padding:7px 10px}
+select option{color:#0a3350;background:#fff}
+/* contraste: discontinuo claro en oscuro y oscuro en claro; horas libres más marcadas en claro */
+:root[data-theme="dark"] .ev.acc{border-color:#f4f9fc}
+:root[data-theme="light"] .ev.acc{border-color:#041a28}
+:root[data-theme="light"]{--free:#bde5c6;--fg1:#c8ebd0;--fg2:#a9dbb5;--free-line:#2c8a48;--free-ink:#0b3d19}
+:root[data-theme="light"] .free{border:2px dashed var(--free-line);font-weight:600}
+/* táctil >=44px en Alumnos; píldora de «hoy» debajo del nombre del día */
+.stu .chip,.stu select,.stu input[type=text]{min-height:44px;box-sizing:border-box}
+.stu .st.wait{min-height:44px;min-width:64px;padding:0 12px}
+.stu .btn.sm{min-height:44px}
+.wk .hd.today b{display:block;width:fit-content;margin:2px auto 0}
+
+/* ---- pestaña Pagos ---- */
+:root{--pg:#bfe8c9;--pg-ink:#0b3d19;--pgl:#2c8a48;--pu:#f7b9b4;--pu-ink:#6b0f0b;--pul:#c0392b;--pf:#fde6a8;--pf-ink:#5a3d00;--pfl:#c98a00;--po:#e3e7eb;--po-ink:#4b5660;--pol:#9aa5af}
+:root[data-theme="dark"]{--pg:#14532d;--pg-ink:#c3f5d0;--pgl:#4bb36b;--pu:#7f1d1d;--pu-ink:#ffdad7;--pul:#ff6b64;--pf:#5c4a12;--pf-ink:#ffeab0;--pfl:#e0b341;--po:#2b3b4a;--po-ink:#b4c2cf;--pol:#5c7083}
+.seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:12px;padding:3px;gap:2px}
+.segb{border:0;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:600;padding:0 14px;min-height:36px;border-radius:9px;cursor:pointer}
+.segb[aria-selected="true"]{background:var(--lime);color:#06202f}
+.paysum{display:flex;gap:6px;flex-wrap:wrap}
+.ps{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff}
+.ps.ok{background:var(--pg);color:var(--pg-ink)}.ps.bad{background:var(--pu);color:var(--pu-ink)}
+.ev.pay.pg{background:var(--pg);color:var(--pg-ink);border:2px solid var(--pgl);box-shadow:none}
+.ev.pay.pu{background:var(--pu);color:var(--pu-ink);border:2px solid var(--pul);box-shadow:none}
+.ev.pay.pf{background:var(--pf);color:var(--pf-ink);border:2px solid var(--pfl);box-shadow:none}
+.ev.pay.pp{background:linear-gradient(135deg,var(--pg) 0 50%,var(--pu) 50% 100%);color:var(--pu-ink);border:2px solid var(--pfl);box-shadow:none}
+.ev.pay.po{background:var(--po);color:var(--po-ink);border:2px solid var(--pol);box-shadow:none}
+.ev.dimp{opacity:.32;filter:grayscale(1);box-shadow:none;border-color:transparent}
+.payv .free{opacity:.25;filter:grayscale(1)}
+.lg i.pgi{background:var(--pg);border-color:var(--pgl)}
+.bar .segb{color:#e8f1f7}
+.bar .segb[aria-selected="true"]{background:var(--lime);color:#04222e!important;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 </style>
 </head><body>
 
@@ -191,7 +355,7 @@ details.pr summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:
 <script>
 (function(){
 "use strict";
-var I18N={"es": {"Busy, try again": "El servidor está ocupado, inténtalo de nuevo", "Copy week": "Copiar semana", "Copy": "Copiar", "From": "Desde", "To": "Hasta", "What to copy": "Qué copiar", "Skip lessons on Xirivella days": "Saltar clases en días de Xirivella", "Events to create: ": "Se crearán: ", " · lessons will need their court booked": " · a las clases habrá que reservarles pista", "Nothing to copy": "Nada que copiar", "Copying… ": "Copiando… ", "Copied: ": "Copiados: ", "Undoing… ": "Deshaciendo… ", "Copy undone": "Copia deshecha", "Undo last copy": "Deshacer última copia", "Copies the week shown (": "Copia la semana que ves (", ") to every week in the range. Court bookings are not copied.": ") a todas las semanas del rango. Las reservas de pista no se copian.", "Court (busy)": "Pista (ocupada)", "Court, no lesson": "Pista sin clase", "Your request": "Tu solicitud", "Request": "Solicitud", "Pending": "Pendiente", "⚠ cancel court ": "⚠ cancelar pista ", "Your lesson": "Tu clase", "Court booked": "Pista reservada", "⚠ cancel court": "⚠ cancelar pista", "⚠ court still to book": "⚠ falta reservar pista", "⚠ no court no.": "⚠ sin nº de pista", "Urbanization": "Urbanizaciones", "No database: changes made here are not saved when you close.": "Sin base de datos: lo que cambies aquí no se guarda al cerrar.", "Loading schedule…": "Cargando agenda…", "Could not refresh. Retrying…": "No se pudo actualizar. Reintentando…", "Lesson schedule": "Agenda de clases", "Coach view": "Vista de entrenador", "Tap a green slot and send your request": "Toca un hueco verde y envía tu solicitud", "Requests": "Solicitudes", "Exit coach mode": "Salir del modo entrenador", "Coach mode ✕": "Modo entrenador ✕", "Previous week": "Semana anterior", "Today": "Hoy", "Next week": "Semana siguiente", "Zoom out": "Reducir", "Zoom in": "Ampliar", "Fit": "Ajustar", "Free": "Libre", "Previous month": "Mes anterior", "Next month": "Mes siguiente", "Hours in ": "Horas de ", "Hours this month": "Horas del mes", "Free · ": "Libre · ", " more": " más", "Lesson, no place": "Clase sin sitio", "Hours this month · ": "Horas del mes · ", "Lessons per student": "Clases por alumno", "+ New": "+ Nueva", "That slot is no longer free": "Ese hueco ya no está libre", "Your name": "Tu nombre", "No preference": "Me da igual", "Optional: level, who you come with…": "Opcional: nivel, con quién vienes…", "Enter your name": "Escribe tu nombre", "Send request": "Enviar solicitud", "Request a lesson": "Pedir clase", ". I will confirm the time": ". Yo confirmo la hora", " (the court is already booked)": " (la pista ya está reservada)", " and then book the court": " y después reservo la pista", "Name": "Nombre", "Start time": "Hora de inicio", "Duration": "Duración", "Where (if you have a preference)": "Dónde (si tienes preferencia)", "Note": "Nota", "Cancel": "Cancelar", "To accept (": "Por aceptar (", "No pending requests.": "No hay solicitudes pendientes.", "No name": "Sin nombre", "Prefers ": "Prefiere ", "No place preference": "Sin preferencia de sitio", "Accept": "Aceptar", "Reject": "Rechazar", "Court still to book (": "Falta reservar la pista (", "No courts to book.": "Nada pendiente de pista.", "Court": "Pista", "Court confirmed": "Pista confirmada", "Court booked ✓": "Pista reservada ✓", "Courts to cancel (": "Pistas por cancelar (", "None. Choose “Cancel court” when editing a lesson or court.": "Ninguna. Marca «Cancelar pista» al editar una clase o pista.", " · court ": " · pista ", "Court cancelled": "Pista cancelada", "Already cancelled ✓": "Ya cancelada ✓", "Close": "Cerrar", "Student or event name": "Nombre del alumno o evento", "Court no.": "Nº de pista", "Court (One Pádel)": "Pista (One Pádel)", "Time accepted": "Hora aceptada", "Confirmed (court booked)": "Confirmada (pista reservada)", "Cancel court": "Cancelar pista", "Where": "Dónde", "Status": "Estado", "Do not repeat": "No repetir", "Weekly, 4 times": "Cada semana, 4 veces", "Weekly, 8 times": "Cada semana, 8 veces", "Weekly, 12 times": "Cada semana, 12 veces", "Tap again to delete": "Pulsa otra vez para borrar", "Deleted": "Borrado", "Delete": "Borrar", "End time must be after start time": "La hora de fin debe ser posterior al inicio", "Saved": "Guardado", "Error: ": "Error: ", "Save": "Guardar", "New event": "Nuevo evento", "Edit event": "Editar evento", "Type": "Tipo", "Date": "Fecha", "Start": "Inicio", "End": "Fin", "Repeat": "Repetir", "Notes": "Notas", "Wrong PIN": "PIN incorrecto", "Accepted. Book the court and mark it as confirmed.": "Aceptada. Reserva la pista y márcala como confirmada.", "Rejected": "Rechazada", "Request sent. I will confirm the time.": "Solicitud enviada. Te confirmaré la hora.", "Loading…": "Cargando…", "My requests": "Mis solicitudes", "Waiting for confirmation": "Esperando confirmación", "Time accepted · court still to book": "Hora aceptada · falta reservar pista", "Confirmed": "Confirmada", "Not available": "No disponible", "Cancelled": "Cancelada", "You have no requests.": "No tienes solicitudes.", "Request cancelled": "Solicitud cancelada", "Coach mode": "Modo entrenador", "Enter": "Entrar", "Lesson": "Clase", "Busy": "Ocupado", "court to be confirmed": "pista por confirmar", "to confirm": "por confirmar", " h free": " h libres", "court ": "pista ", "Language": "Idioma", "Invalid date": "Fecha no válida", "Invalid time": "Hora no válida", "Invalid duration": "Duración no válida", "Invalid place": "Sitio no válido", "That slot has already passed": "Ese hueco ya ha pasado", "That slot has just been taken. Please pick another.": "Ese hueco acaba de ocuparse. Elige otro.", "There are too many pending requests. Please message me directly.": "Hay demasiadas solicitudes pendientes. Escríbeme directamente.", "Invalid data": "Datos no válidos", "Request not found": "Solicitud no encontrada", "Schedule": "Agenda", "Sync Gmail": "Sincronizar Gmail", "Checking Gmail…": "Revisando Gmail…", "Up to date": "Al día", "Overlaps (": "Solapamientos (", "No overlaps.": "Sin solapamientos.", "TBC": "Pdte.", "⚠ book": "⚠ reservar", "⚠ no no.": "⚠ sin nº", "⚠ cancel": "⚠ cancelar", "Email notifications failing: ": "Los avisos por correo fallan: "}, "ru": {"Busy, try again": "Сервер занят, попробуй ещё раз", "Copy week": "Копировать неделю", "Copy": "Копировать", "From": "С", "To": "По", "What to copy": "Что копировать", "Skip lessons on Xirivella days": "Пропускать занятия в дни Xirivella", "Events to create: ": "Будет создано: ", " · lessons will need their court booked": " · для занятий надо будет забронировать корт", "Nothing to copy": "Нечего копировать", "Copying… ": "Копирую… ", "Copied: ": "Скопировано: ", "Undoing… ": "Отменяю… ", "Copy undone": "Копирование отменено", "Undo last copy": "Отменить последнее копирование", "Copies the week shown (": "Копирует видимую неделю (", ") to every week in the range. Court bookings are not copied.": ") на все недели диапазона. Брони кортов не копируются.", "Court (busy)": "Корт (занят)", "Court, no lesson": "Корт без занятия", "Your request": "Ваша заявка", "Request": "Заявка", "Pending": "Ожидает", "⚠ cancel court ": "⚠ отменить корт ", "Your lesson": "Ваше занятие", "Court booked": "Корт забронирован", "⚠ cancel court": "⚠ отменить корт", "⚠ court still to book": "⚠ корт ещё не забронирован", "⚠ no court no.": "⚠ нет номера корта", "Urbanization": "Урбанизации", "No database: changes made here are not saved when you close.": "Нет базы данных: изменения не сохраняются после закрытия.", "Loading schedule…": "Загрузка расписания…", "Could not refresh. Retrying…": "Не удалось обновить. Повтор…", "Lesson schedule": "Расписание занятий", "Coach view": "Режим тренера", "Tap a green slot and send your request": "Нажмите на зелёный слот и отправьте заявку", "Requests": "Заявки", "Exit coach mode": "Выйти из режима тренера", "Coach mode ✕": "Режим тренера ✕", "Previous week": "Предыдущая неделя", "Today": "Сегодня", "Next week": "Следующая неделя", "Zoom out": "Уменьшить", "Zoom in": "Увеличить", "Fit": "По экрану", "Free": "Свободно", "Previous month": "Предыдущий месяц", "Next month": "Следующий месяц", "Hours in ": "Часы: ", "Hours this month": "Часы за месяц", "Free · ": "Свободно · ", " more": " ещё", "Lesson, no place": "Занятие без места", "Hours this month · ": "Часы за месяц · ", "Lessons per student": "Занятий на ученика", "+ New": "+ Новое", "That slot is no longer free": "Этот слот уже занят", "Your name": "Ваше имя", "No preference": "Без разницы", "Optional: level, who you come with…": "По желанию: уровень, с кем придёте…", "Enter your name": "Введите ваше имя", "Send request": "Отправить заявку", "Request a lesson": "Запрос на занятие", ". I will confirm the time": ". Я подтвержу время", " (the court is already booked)": " (корт уже забронирован)", " and then book the court": " и потом забронирую корт", "Name": "Имя", "Start time": "Время начала", "Duration": "Длительность", "Where (if you have a preference)": "Где (если есть предпочтение)", "Note": "Заметка", "Cancel": "Отмена", "To accept (": "Ожидают подтверждения (", "No pending requests.": "Нет ожидающих заявок.", "No name": "Без имени", "Prefers ": "Предпочитает: ", "No place preference": "Место не важно", "Accept": "Принять", "Reject": "Отклонить", "Court still to book (": "Корт ещё нужно забронировать (", "No courts to book.": "Бронировать нечего.", "Court": "Корт", "Court confirmed": "Корт подтверждён", "Court booked ✓": "Корт забронирован ✓", "Courts to cancel (": "Корты для отмены (", "None. Choose “Cancel court” when editing a lesson or court.": "Нет. Выберите «Отменить корт» при редактировании занятия или корта.", " · court ": " · корт ", "Court cancelled": "Корт отменён", "Already cancelled ✓": "Уже отменён ✓", "Close": "Закрыть", "Student or event name": "Имя ученика или событие", "Court no.": "№ корта", "Court (One Pádel)": "Корт (One Pádel)", "Time accepted": "Время принято", "Confirmed (court booked)": "Подтверждено (корт забронирован)", "Cancel court": "Отменить корт", "Where": "Где", "Status": "Статус", "Do not repeat": "Не повторять", "Weekly, 4 times": "Каждую неделю, 4 раза", "Weekly, 8 times": "Каждую неделю, 8 раз", "Weekly, 12 times": "Каждую неделю, 12 раз", "Tap again to delete": "Нажмите ещё раз, чтобы удалить", "Deleted": "Удалено", "Delete": "Удалить", "End time must be after start time": "Время окончания должно быть позже начала", "Saved": "Сохранено", "Error: ": "Ошибка: ", "Save": "Сохранить", "New event": "Новое событие", "Edit event": "Изменить событие", "Type": "Тип", "Date": "Дата", "Start": "Начало", "End": "Конец", "Repeat": "Повтор", "Notes": "Заметки", "Wrong PIN": "Неверный PIN", "Accepted. Book the court and mark it as confirmed.": "Принято. Забронируйте корт и отметьте как подтверждённый.", "Rejected": "Отклонено", "Request sent. I will confirm the time.": "Заявка отправлена. Я подтвержу время.", "Loading…": "Загрузка…", "My requests": "Мои заявки", "Waiting for confirmation": "Ожидает подтверждения", "Time accepted · court still to book": "Время принято · корт ещё не забронирован", "Confirmed": "Подтверждено", "Not available": "Недоступно", "Cancelled": "Отменено", "You have no requests.": "У вас нет заявок.", "Request cancelled": "Заявка отменена", "Coach mode": "Режим тренера", "Enter": "Войти", "Lesson": "Занятие", "Busy": "Занято", "court to be confirmed": "корт уточняется", "to confirm": "уточняется", " h free": " ч свободно", "court ": "корт ", "Language": "Язык", "Invalid date": "Неверная дата", "Invalid time": "Неверное время", "Invalid duration": "Неверная длительность", "Invalid place": "Неверное место", "That slot has already passed": "Это время уже прошло", "That slot has just been taken. Please pick another.": "Этот слот только что заняли. Выберите другой.", "There are too many pending requests. Please message me directly.": "Слишком много ожидающих заявок. Напишите мне напрямую.", "Invalid data": "Неверные данные", "Request not found": "Заявка не найдена", "Schedule": "Расписание", "Sync Gmail": "Синхронизировать Gmail", "Checking Gmail…": "Проверяю Gmail…", "Up to date": "Обновлено", "Overlaps (": "Пересечения (", "No overlaps.": "Пересечений нет.", "TBC": "Ждёт", "⚠ book": "⚠ бронь", "⚠ no no.": "⚠ нет №", "⚠ cancel": "⚠ отмена", "Email notifications failing: ": "Не работают уведомления на почту: "}, "uk": {"Busy, try again": "Сервер зайнятий, спробуй ще раз", "Copy week": "Копіювати тиждень", "Copy": "Копіювати", "From": "З", "To": "По", "What to copy": "Що копіювати", "Skip lessons on Xirivella days": "Пропускати заняття в дні Xirivella", "Events to create: ": "Буде створено: ", " · lessons will need their court booked": " · для занять треба буде забронювати корт", "Nothing to copy": "Нічого копіювати", "Copying… ": "Копіюю… ", "Copied: ": "Скопійовано: ", "Undoing… ": "Скасовую… ", "Copy undone": "Копіювання скасовано", "Undo last copy": "Скасувати останнє копіювання", "Copies the week shown (": "Копіює видимий тиждень (", ") to every week in the range. Court bookings are not copied.": ") на всі тижні діапазону. Бронювання кортів не копіюються.", "Court (busy)": "Корт (зайнятий)", "Court, no lesson": "Корт без заняття", "Your request": "Ваша заявка", "Request": "Заявка", "Pending": "Очікує", "⚠ cancel court ": "⚠ скасувати корт ", "Your lesson": "Ваше заняття", "Court booked": "Корт заброньовано", "⚠ cancel court": "⚠ скасувати корт", "⚠ court still to book": "⚠ корт ще не заброньовано", "⚠ no court no.": "⚠ немає номера корту", "Urbanization": "Урбанізації", "No database: changes made here are not saved when you close.": "Немає бази даних: зміни не зберігаються після закриття.", "Loading schedule…": "Завантаження розкладу…", "Could not refresh. Retrying…": "Не вдалося оновити. Повтор…", "Lesson schedule": "Розклад занять", "Coach view": "Режим тренера", "Tap a green slot and send your request": "Натисніть на зелений слот і надішліть заявку", "Requests": "Заявки", "Exit coach mode": "Вийти з режиму тренера", "Coach mode ✕": "Режим тренера ✕", "Previous week": "Попередній тиждень", "Today": "Сьогодні", "Next week": "Наступний тиждень", "Zoom out": "Зменшити", "Zoom in": "Збільшити", "Fit": "За екраном", "Free": "Вільно", "Previous month": "Попередній місяць", "Next month": "Наступний місяць", "Hours in ": "Години: ", "Hours this month": "Години за місяць", "Free · ": "Вільно · ", " more": " ще", "Lesson, no place": "Заняття без місця", "Hours this month · ": "Години за місяць · ", "Lessons per student": "Занять на учня", "+ New": "+ Нове", "That slot is no longer free": "Цей слот уже зайнятий", "Your name": "Ваше ім'я", "No preference": "Байдуже", "Optional: level, who you come with…": "За бажанням: рівень, з ким прийдете…", "Enter your name": "Введіть ваше ім'я", "Send request": "Надіслати заявку", "Request a lesson": "Запит на заняття", ". I will confirm the time": ". Я підтверджу час", " (the court is already booked)": " (корт уже заброньовано)", " and then book the court": " і потім забронюю корт", "Name": "Ім'я", "Start time": "Час початку", "Duration": "Тривалість", "Where (if you have a preference)": "Де (якщо є побажання)", "Note": "Нотатка", "Cancel": "Скасувати", "To accept (": "Очікують підтвердження (", "No pending requests.": "Немає заявок, що очікують.", "No name": "Без імені", "Prefers ": "Надає перевагу: ", "No place preference": "Місце не важливе", "Accept": "Прийняти", "Reject": "Відхилити", "Court still to book (": "Корт ще треба забронювати (", "No courts to book.": "Бронювати нічого.", "Court": "Корт", "Court confirmed": "Корт підтверджено", "Court booked ✓": "Корт заброньовано ✓", "Courts to cancel (": "Корти для скасування (", "None. Choose “Cancel court” when editing a lesson or court.": "Немає. Виберіть «Скасувати корт» під час редагування заняття чи корту.", " · court ": " · корт ", "Court cancelled": "Корт скасовано", "Already cancelled ✓": "Уже скасовано ✓", "Close": "Закрити", "Student or event name": "Ім'я учня або подія", "Court no.": "№ корту", "Court (One Pádel)": "Корт (One Pádel)", "Time accepted": "Час прийнято", "Confirmed (court booked)": "Підтверджено (корт заброньовано)", "Cancel court": "Скасувати корт", "Where": "Де", "Status": "Статус", "Do not repeat": "Не повторювати", "Weekly, 4 times": "Щотижня, 4 рази", "Weekly, 8 times": "Щотижня, 8 разів", "Weekly, 12 times": "Щотижня, 12 разів", "Tap again to delete": "Натисніть ще раз, щоб видалити", "Deleted": "Видалено", "Delete": "Видалити", "End time must be after start time": "Час закінчення має бути пізніше початку", "Saved": "Збережено", "Error: ": "Помилка: ", "Save": "Зберегти", "New event": "Нова подія", "Edit event": "Змінити подію", "Type": "Тип", "Date": "Дата", "Start": "Початок", "End": "Кінець", "Repeat": "Повтор", "Notes": "Нотатки", "Wrong PIN": "Невірний PIN", "Accepted. Book the court and mark it as confirmed.": "Прийнято. Забронюйте корт і позначте як підтверджений.", "Rejected": "Відхилено", "Request sent. I will confirm the time.": "Заявку надіслано. Я підтверджу час.", "Loading…": "Завантаження…", "My requests": "Мої заявки", "Waiting for confirmation": "Очікує підтвердження", "Time accepted · court still to book": "Час прийнято · корт ще не заброньовано", "Confirmed": "Підтверджено", "Not available": "Недоступно", "Cancelled": "Скасовано", "You have no requests.": "У вас немає заявок.", "Request cancelled": "Заявку скасовано", "Coach mode": "Режим тренера", "Enter": "Увійти", "Lesson": "Заняття", "Busy": "Зайнято", "court to be confirmed": "корт уточнюється", "to confirm": "уточнюється", " h free": " год вільно", "court ": "корт ", "Language": "Мова", "Invalid date": "Невірна дата", "Invalid time": "Невірний час", "Invalid duration": "Невірна тривалість", "Invalid place": "Невірне місце", "That slot has already passed": "Цей час уже минув", "That slot has just been taken. Please pick another.": "Цей слот щойно зайняли. Виберіть інший.", "There are too many pending requests. Please message me directly.": "Забагато заявок, що очікують. Напишіть мені напряму.", "Invalid data": "Невірні дані", "Request not found": "Заявку не знайдено", "Schedule": "Розклад", "Sync Gmail": "Синхронізувати Gmail", "Checking Gmail…": "Перевіряю Gmail…", "Up to date": "Оновлено", "Overlaps (": "Перетини (", "No overlaps.": "Перетинів немає.", "TBC": "Чекає", "⚠ book": "⚠ бронь", "⚠ no no.": "⚠ нема №", "⚠ cancel": "⚠ скасув.", "Email notifications failing: ": "Не працюють сповіщення на пошту: "}};
+var I18N={"es": {"Add payment": "Apuntar pago", "Amount": "Importe", "Note (optional)": "Nota (opcional)", "Payment history": "Historial de pagos", "Balance": "Saldo", "In credit": "A favor", "Settled": "Al día", "of": "de", "Student file": "ficha", "Enter an amount": "Escribe un importe", "Ledger needs server": "Para apuntar pagos con importe (parciales y a favor) hace falta el servidor nuevo (Codigo-v6.gs). Mientras tanto se marca clase por clase.", "Delete": "Borrar", "Timetable": "Horario", "Unpaid": "Sin pagar", "Upcoming": "Próxima", "Others": "Otros", "Remove payment": "Quitar pago", "Edit lesson": "Editar clase", "Mark as paid": "Marcar pagada", "Change method": "Cambiar método", "Try again in a few minutes.": "Inténtalo de nuevo en unos minutos.", "Enter the student name": "Pon el nombre del alumno", "Automatic": "Automático", "Automatic price": "Precio automático", "Server out of date: this location will not be saved until you update Apps Script.": "Servidor desactualizado: esta ubicación no se guardará hasta que actualices Apps Script.", "Server out of date: payments and accounts need the new Apps Script code (Codigo-v5.gs).": "Servidor desactualizado: los pagos y las cuentas necesitan el código nuevo de Apps Script (Codigo-v5.gs).", "Name already linked": "Ya hay una cuenta vinculada con este nombre", "Owes most": "Debe más", "Most lessons": "Más clases", "Last lesson": "Última clase", "Everyone": "Todos", "With debt": "Con deuda", "Active": "Activos", "Inactive": "Inactivos", "Sort": "Orden", "students": "alumnos", "active": "activos", "owe": "deben", "No students match": "Ningún alumno coincide", "this month l": "este mes", "Last": "Última", "Next": "Próxima", "Collect": "Cobrar", "Price (€)": "Precio (€)", "Delete busy": "Borrar ocupado", "Paid lessons": "Clases cobradas", "My account": "Mi cuenta", "Account": "Cuenta", "Create account": "Crear cuenta", "Create my account": "Crear mi cuenta", "With an account you see your lessons, stats and payments, and can tell your coach you have paid. It is optional: you can keep requesting lessons as a guest.": "Con una cuenta ves tus clases, estadísticas y pagos, y puedes avisar a tu entrenador de que has pagado. Es opcional: puedes seguir pidiendo clases como invitado.", "Full name": "Nombre y apellido", "I already have a code": "Ya tengo un código", "Personal code or link": "Código o enlace personal", "Invalid code": "Código no válido", "Account pending: your coach has to link it to your lessons. You will see them here once he does.": "Cuenta pendiente: tu entrenador tiene que vincularla a tus clases. Las verás aquí en cuanto lo haga.", "Next lessons": "Próximas clases", "No upcoming lessons.": "No tienes clases próximas.", "Payments": "Pagos", "I have paid": "He pagado", "all": "todo", "Waiting for your coach to confirm": "Esperando que tu entrenador lo confirme", "Not confirmed": "Tu entrenador no lo ha confirmado", "Nothing to pay.": "Nada que pagar. 🎉", "Copy my personal link": "Copiar mi enlace personal", "Link copied": "Enlace copiado", "Sign out of my account": "Salir de mi cuenta", "Signed out": "Has salido de tu cuenta", "Sent. Your coach will confirm it.": "Enviado. Tu entrenador lo confirmará.", "There is already an account with that name. Ask your coach for your link.": "Ya hay una cuenta con ese nombre. Pide tu enlace a tu entrenador.", "Payments and accounts": "Pagos y cuentas", "Payments to confirm": "Pagos por confirmar", "Nothing waiting for you.": "Nada pendiente.", "Confirm": "Confirmar", "New accounts": "Cuentas nuevas", "Name as in the schedule": "Nombre como aparece en la agenda", "Link account": "Vincular", "Delete account": "Borrar cuenta", "Linked accounts": "Cuentas vinculadas", "Copy link": "Copiar enlace", "All time": "Todo", "Collected": "Cobrado", "Pending to collect": "Pendiente de cobrar", "No method": "Sin método", "With method": "Con método", "By lesson date": "Según la fecha de la clase", "Custom location (optional)": "Ubicación personalizada (opcional)", "e.g. another club or address": "Ej.: otro club o dirección", "Exact time": "Hora exacta", "Dark mode": "Modo oscuro", "Light mode": "Modo claro", "Menu": "Menú", "Cash": "Efectivo", "Card": "Tarjeta", "Monobank": "Monobank", "lesson": "clase", "Before the account": "Antes de la cuenta", "Counting since": "cuenta desde", "Students": "Alumnos", "Search student": "Buscar alumno", "Owed in total": "Te deben en total", "Nobody owes you anything": "Nadie te debe nada", "No students yet": "Aún no hay alumnos", "lessons": "clases", "Lessons": "Clases", "Hours": "Horas", "This month": "Este mes", "Weeks in a row": "Semanas seguidas", "Total spent": "Gastado", "Owes": "Debe", "Next lesson": "Próxima clase", "Mark all as paid": "Marcar todo pagado", "Past lessons": "Clases pasadas", "Paid ✓": "Pagada ✓", "Mark paid": "Marcar pagada", "Payment": "Pago", "Paid": "Pagada", "Not paid": "Sin pagar", "How to get there": "Cómo llegar", "Busy, try again": "El servidor está ocupado, inténtalo de nuevo", "Copy week": "Copiar semana", "Copy": "Copiar", "From": "Desde", "To": "Hasta", "What to copy": "Qué copiar", "Skip lessons on Xirivella days": "Saltar clases en días de Xirivella", "Events to create: ": "Se crearán: ", " · lessons will need their court booked": " · a las clases habrá que reservarles pista", "Nothing to copy": "Nada que copiar", "Copying… ": "Copiando… ", "Copied: ": "Copiados: ", "Undoing… ": "Deshaciendo… ", "Copy undone": "Copia deshecha", "Undo last copy": "Deshacer última copia", "Copies the week shown (": "Copia la semana que ves (", ") to every week in the range. Court bookings are not copied.": ") a todas las semanas del rango. Las reservas de pista no se copian.", "Court (busy)": "Pista (ocupada)", "Court, no lesson": "Pista sin clase", "Your request": "Tu solicitud", "Request": "Solicitud", "Pending": "Pendiente", "⚠ cancel court ": "⚠ cancelar pista ", "Your lesson": "Tu clase", "Court booked": "Pista reservada", "⚠ cancel court": "⚠ cancelar pista", "⚠ court still to book": "⚠ falta reservar pista", "⚠ no court no.": "⚠ sin nº de pista", "Urbanization": "Urbanizaciones", "No database: changes made here are not saved when you close.": "Sin base de datos: lo que cambies aquí no se guarda al cerrar.", "Loading schedule…": "Cargando agenda…", "Could not refresh. Retrying…": "No se pudo actualizar. Reintentando…", "Lesson schedule": "Agenda de clases", "Coach view": "Vista de entrenador", "Tap a green slot and send your request": "Toca un hueco verde y envía tu solicitud", "Requests": "Solicitudes", "Exit coach mode": "Salir del modo entrenador", "Coach mode ✕": "Modo entrenador ✕", "Previous week": "Semana anterior", "Today": "Hoy", "Next week": "Semana siguiente", "Zoom out": "Reducir", "Zoom in": "Ampliar", "Fit": "Ajustar", "Free": "Libre", "Previous month": "Mes anterior", "Next month": "Mes siguiente", "Hours in ": "Horas de ", "Hours this month": "Horas del mes", "Free · ": "Libre · ", " more": " más", "Lesson, no place": "Clase sin sitio", "Hours this month · ": "Horas del mes · ", "Lessons per student": "Clases por alumno", "+ New": "+ Nueva", "That slot is no longer free": "Ese hueco ya no está libre", "Your name": "Tu nombre", "No preference": "Me da igual", "Optional: level, who you come with…": "Opcional: nivel, con quién vienes…", "Enter your name": "Escribe tu nombre", "Send request": "Enviar solicitud", "Request a lesson": "Pedir clase", ". I will confirm the time": ". Yo confirmo la hora", " (the court is already booked)": " (la pista ya está reservada)", " and then book the court": " y después reservo la pista", "Name": "Nombre", "Start time": "Hora de inicio", "Duration": "Duración", "Where (if you have a preference)": "Dónde (si tienes preferencia)", "Note": "Nota", "Cancel": "Cancelar", "To accept (": "Por aceptar (", "No pending requests.": "No hay solicitudes pendientes.", "No name": "Sin nombre", "Prefers ": "Prefiere ", "No place preference": "Sin preferencia de sitio", "Accept": "Aceptar", "Reject": "Rechazar", "Court still to book (": "Falta reservar la pista (", "No courts to book.": "Nada pendiente de pista.", "Court": "Pista", "Court confirmed": "Pista confirmada", "Court booked ✓": "Pista reservada ✓", "Courts to cancel (": "Pistas por cancelar (", "None. Choose “Cancel court” when editing a lesson or court.": "Ninguna. Marca «Cancelar pista» al editar una clase o pista.", " · court ": " · pista ", "Court cancelled": "Pista cancelada", "Already cancelled ✓": "Ya cancelada ✓", "Close": "Cerrar", "Student or event name": "Nombre del alumno o evento", "Court no.": "Nº de pista", "Court (One Pádel)": "Pista (One Pádel)", "Time accepted": "Hora aceptada", "Confirmed (court booked)": "Confirmada (pista reservada)", "Cancel court": "Cancelar pista", "Where": "Dónde", "Status": "Estado", "Do not repeat": "No repetir", "Weekly, 4 times": "Cada semana, 4 veces", "Weekly, 8 times": "Cada semana, 8 veces", "Weekly, 12 times": "Cada semana, 12 veces", "Tap again to delete": "Pulsa otra vez para borrar", "Deleted": "Borrado", "Delete": "Borrar", "End time must be after start time": "La hora de fin debe ser posterior al inicio", "Saved": "Guardado", "Error: ": "Error: ", "Save": "Guardar", "New event": "Nuevo evento", "Edit event": "Editar evento", "Type": "Tipo", "Date": "Fecha", "Start": "Inicio", "End": "Fin", "Repeat": "Repetir", "Notes": "Notas", "Wrong PIN": "PIN incorrecto", "Accepted. Book the court and mark it as confirmed.": "Aceptada. Reserva la pista y márcala como confirmada.", "Rejected": "Rechazada", "Request sent. I will confirm the time.": "Solicitud enviada. Te confirmaré la hora.", "Loading…": "Cargando…", "My requests": "Mis solicitudes", "Waiting for confirmation": "Esperando confirmación", "Time accepted · court still to book": "Hora aceptada · falta reservar pista", "Confirmed": "Confirmada", "Not available": "No disponible", "Cancelled": "Cancelada", "You have no requests.": "No tienes solicitudes.", "Request cancelled": "Solicitud cancelada", "Coach mode": "Modo entrenador", "Enter": "Entrar", "Lesson": "Clase", "Busy": "Ocupado", "court to be confirmed": "pista por confirmar", "to confirm": "por confirmar", " h free": " h libres", "court ": "pista ", "Language": "Idioma", "Invalid date": "Fecha no válida", "Invalid time": "Hora no válida", "Invalid duration": "Duración no válida", "Invalid place": "Sitio no válido", "That slot has already passed": "Ese hueco ya ha pasado", "That slot has just been taken. Please pick another.": "Ese hueco acaba de ocuparse. Elige otro.", "There are too many pending requests. Please message me directly.": "Hay demasiadas solicitudes pendientes. Escríbeme directamente.", "Invalid data": "Datos no válidos", "Request not found": "Solicitud no encontrada", "Schedule": "Agenda", "Sync Gmail": "Sincronizar Gmail", "Checking Gmail…": "Revisando Gmail…", "Up to date": "Al día", "Overlaps (": "Solapamientos (", "No overlaps.": "Sin solapamientos.", "TBC": "Pdte.", "⚠ book": "⚠ reservar", "⚠ no no.": "⚠ sin nº", "⚠ cancel": "⚠ cancelar", "Email notifications failing: ": "Los avisos por correo fallan: "}, "ru": {"Add payment": "Записать оплату", "Amount": "Сумма", "Note (optional)": "Заметка (необязательно)", "Payment history": "История оплат", "Balance": "Баланс", "In credit": "В плюсе", "Settled": "Всё оплачено", "of": "из", "Student file": "карточка", "Enter an amount": "Введите сумму", "Ledger needs server": "Чтобы записывать оплаты с суммой (частичные и авансы), нужен новый сервер (Codigo-v6.gs). Пока отмечайте занятия по одному.", "Delete": "Удалить", "Timetable": "Расписание", "Unpaid": "Не оплачено", "Upcoming": "Предстоит", "Others": "Прочее", "Remove payment": "Убрать оплату", "Edit lesson": "Изменить занятие", "Mark as paid": "Отметить оплату", "Change method": "Сменить способ", "Try again in a few minutes.": "Попробуйте снова через несколько минут.", "Enter the student name": "Укажите имя ученика", "Automatic": "Авто", "Automatic price": "Автоцена", "Server out of date: this location will not be saved until you update Apps Script.": "Сервер устарел: это место не сохранится, пока не обновите Apps Script.", "Server out of date: payments and accounts need the new Apps Script code (Codigo-v5.gs).": "Сервер устарел: для платежей и аккаунтов нужен новый код Apps Script (Codigo-v5.gs).", "Name already linked": "Аккаунт с таким именем уже привязан", "Owes most": "Больше долг", "Most lessons": "Больше занятий", "Last lesson": "Последнее занятие", "Everyone": "Все", "With debt": "С долгом", "Active": "Активные", "Inactive": "Неактивные", "Sort": "Сортировка", "students": "учеников", "active": "активных", "owe": "должны", "No students match": "Никого не найдено", "this month l": "в этом месяце", "Last": "Последнее", "Next": "Следующее", "Collect": "Принять оплату", "Price (€)": "Цена (€)", "Delete busy": "Удалить «занято»", "Paid lessons": "Оплаченных занятий", "My account": "Мой аккаунт", "Account": "Аккаунт", "Create account": "Создать аккаунт", "Create my account": "Создать мой аккаунт", "With an account you see your lessons, stats and payments, and can tell your coach you have paid. It is optional: you can keep requesting lessons as a guest.": "С аккаунтом вы видите свои занятия, статистику и платежи и можете сообщить тренеру об оплате. Это необязательно: можно по-прежнему заказывать занятия как гость.", "Full name": "Имя и фамилия", "I already have a code": "У меня уже есть код", "Personal code or link": "Личный код или ссылка", "Invalid code": "Неверный код", "Account pending: your coach has to link it to your lessons. You will see them here once he does.": "Аккаунт ожидает: тренер должен привязать его к вашим занятиям. Вы увидите их здесь, как только он это сделает.", "Next lessons": "Ближайшие занятия", "No upcoming lessons.": "Ближайших занятий нет.", "Payments": "Платежи", "I have paid": "Я оплатил(а)", "all": "всё", "Waiting for your coach to confirm": "Ждёт подтверждения тренера", "Not confirmed": "Тренер не подтвердил", "Nothing to pay.": "Платить нечего. 🎉", "Copy my personal link": "Скопировать личную ссылку", "Link copied": "Ссылка скопирована", "Sign out of my account": "Выйти из аккаунта", "Signed out": "Вы вышли из аккаунта", "Sent. Your coach will confirm it.": "Отправлено. Тренер подтвердит.", "There is already an account with that name. Ask your coach for your link.": "Аккаунт с таким именем уже есть. Попросите ссылку у тренера.", "Payments and accounts": "Платежи и аккаунты", "Payments to confirm": "Платежи к подтверждению", "Nothing waiting for you.": "Ничего нет.", "Confirm": "Подтвердить", "New accounts": "Новые аккаунты", "Name as in the schedule": "Имя как в расписании", "Link account": "Привязать", "Delete account": "Удалить аккаунт", "Linked accounts": "Привязанные аккаунты", "Copy link": "Скопировать ссылку", "All time": "Всё время", "Collected": "Получено", "Pending to collect": "Ожидает оплаты", "No method": "Без способа", "With method": "Со способом", "By lesson date": "По дате занятия", "Custom location (optional)": "Своё место (необязательно)", "e.g. another club or address": "Напр.: другой клуб или адрес", "Exact time": "Точное время", "Dark mode": "Тёмная тема", "Light mode": "Светлая тема", "Menu": "Меню", "Cash": "Наличные", "Card": "Карта", "Monobank": "Monobank", "lesson": "занятие", "Before the account": "До начала учёта", "Counting since": "учёт с", "Students": "Ученики", "Search student": "Найти ученика", "Owed in total": "Вам должны всего", "Nobody owes you anything": "Вам никто не должен", "No students yet": "Пока нет учеников", "lessons": "занятий", "Lessons": "Занятий", "Hours": "Часов", "This month": "В этом месяце", "Weeks in a row": "Недель подряд", "Total spent": "Потрачено", "Owes": "Долг", "Next lesson": "Следующее занятие", "Mark all as paid": "Отметить всё оплаченным", "Past lessons": "Прошедшие занятия", "Paid ✓": "Оплачено ✓", "Mark paid": "Оплачено", "Payment": "Оплата", "Paid": "Оплачено", "Not paid": "Не оплачено", "How to get there": "Как добраться", "Busy, try again": "Сервер занят, попробуй ещё раз", "Copy week": "Копировать неделю", "Copy": "Копировать", "From": "С", "To": "По", "What to copy": "Что копировать", "Skip lessons on Xirivella days": "Пропускать занятия в дни Xirivella", "Events to create: ": "Будет создано: ", " · lessons will need their court booked": " · для занятий надо будет забронировать корт", "Nothing to copy": "Нечего копировать", "Copying… ": "Копирую… ", "Copied: ": "Скопировано: ", "Undoing… ": "Отменяю… ", "Copy undone": "Копирование отменено", "Undo last copy": "Отменить последнее копирование", "Copies the week shown (": "Копирует видимую неделю (", ") to every week in the range. Court bookings are not copied.": ") на все недели диапазона. Брони кортов не копируются.", "Court (busy)": "Корт (занят)", "Court, no lesson": "Корт без занятия", "Your request": "Ваша заявка", "Request": "Заявка", "Pending": "Ожидает", "⚠ cancel court ": "⚠ отменить корт ", "Your lesson": "Ваше занятие", "Court booked": "Корт забронирован", "⚠ cancel court": "⚠ отменить корт", "⚠ court still to book": "⚠ корт ещё не забронирован", "⚠ no court no.": "⚠ нет номера корта", "Urbanization": "Урбанизации", "No database: changes made here are not saved when you close.": "Нет базы данных: изменения не сохраняются после закрытия.", "Loading schedule…": "Загрузка расписания…", "Could not refresh. Retrying…": "Не удалось обновить. Повтор…", "Lesson schedule": "Расписание занятий", "Coach view": "Режим тренера", "Tap a green slot and send your request": "Нажмите на зелёный слот и отправьте заявку", "Requests": "Заявки", "Exit coach mode": "Выйти из режима тренера", "Coach mode ✕": "Режим тренера ✕", "Previous week": "Предыдущая неделя", "Today": "Сегодня", "Next week": "Следующая неделя", "Zoom out": "Уменьшить", "Zoom in": "Увеличить", "Fit": "По экрану", "Free": "Свободно", "Previous month": "Предыдущий месяц", "Next month": "Следующий месяц", "Hours in ": "Часы: ", "Hours this month": "Часы за месяц", "Free · ": "Свободно · ", " more": " ещё", "Lesson, no place": "Занятие без места", "Hours this month · ": "Часы за месяц · ", "Lessons per student": "Занятий на ученика", "+ New": "+ Новое", "That slot is no longer free": "Этот слот уже занят", "Your name": "Ваше имя", "No preference": "Без разницы", "Optional: level, who you come with…": "По желанию: уровень, с кем придёте…", "Enter your name": "Введите ваше имя", "Send request": "Отправить заявку", "Request a lesson": "Запрос на занятие", ". I will confirm the time": ". Я подтвержу время", " (the court is already booked)": " (корт уже забронирован)", " and then book the court": " и потом забронирую корт", "Name": "Имя", "Start time": "Время начала", "Duration": "Длительность", "Where (if you have a preference)": "Где (если есть предпочтение)", "Note": "Заметка", "Cancel": "Отмена", "To accept (": "Ожидают подтверждения (", "No pending requests.": "Нет ожидающих заявок.", "No name": "Без имени", "Prefers ": "Предпочитает: ", "No place preference": "Место не важно", "Accept": "Принять", "Reject": "Отклонить", "Court still to book (": "Корт ещё нужно забронировать (", "No courts to book.": "Бронировать нечего.", "Court": "Корт", "Court confirmed": "Корт подтверждён", "Court booked ✓": "Корт забронирован ✓", "Courts to cancel (": "Корты для отмены (", "None. Choose “Cancel court” when editing a lesson or court.": "Нет. Выберите «Отменить корт» при редактировании занятия или корта.", " · court ": " · корт ", "Court cancelled": "Корт отменён", "Already cancelled ✓": "Уже отменён ✓", "Close": "Закрыть", "Student or event name": "Имя ученика или событие", "Court no.": "№ корта", "Court (One Pádel)": "Корт (One Pádel)", "Time accepted": "Время принято", "Confirmed (court booked)": "Подтверждено (корт забронирован)", "Cancel court": "Отменить корт", "Where": "Где", "Status": "Статус", "Do not repeat": "Не повторять", "Weekly, 4 times": "Каждую неделю, 4 раза", "Weekly, 8 times": "Каждую неделю, 8 раз", "Weekly, 12 times": "Каждую неделю, 12 раз", "Tap again to delete": "Нажмите ещё раз, чтобы удалить", "Deleted": "Удалено", "Delete": "Удалить", "End time must be after start time": "Время окончания должно быть позже начала", "Saved": "Сохранено", "Error: ": "Ошибка: ", "Save": "Сохранить", "New event": "Новое событие", "Edit event": "Изменить событие", "Type": "Тип", "Date": "Дата", "Start": "Начало", "End": "Конец", "Repeat": "Повтор", "Notes": "Заметки", "Wrong PIN": "Неверный PIN", "Accepted. Book the court and mark it as confirmed.": "Принято. Забронируйте корт и отметьте как подтверждённый.", "Rejected": "Отклонено", "Request sent. I will confirm the time.": "Заявка отправлена. Я подтвержу время.", "Loading…": "Загрузка…", "My requests": "Мои заявки", "Waiting for confirmation": "Ожидает подтверждения", "Time accepted · court still to book": "Время принято · корт ещё не забронирован", "Confirmed": "Подтверждено", "Not available": "Недоступно", "Cancelled": "Отменено", "You have no requests.": "У вас нет заявок.", "Request cancelled": "Заявка отменена", "Coach mode": "Режим тренера", "Enter": "Войти", "Lesson": "Занятие", "Busy": "Занято", "court to be confirmed": "корт уточняется", "to confirm": "уточняется", " h free": " ч свободно", "court ": "корт ", "Language": "Язык", "Invalid date": "Неверная дата", "Invalid time": "Неверное время", "Invalid duration": "Неверная длительность", "Invalid place": "Неверное место", "That slot has already passed": "Это время уже прошло", "That slot has just been taken. Please pick another.": "Этот слот только что заняли. Выберите другой.", "There are too many pending requests. Please message me directly.": "Слишком много ожидающих заявок. Напишите мне напрямую.", "Invalid data": "Неверные данные", "Request not found": "Заявка не найдена", "Schedule": "Расписание", "Sync Gmail": "Синхронизировать Gmail", "Checking Gmail…": "Проверяю Gmail…", "Up to date": "Обновлено", "Overlaps (": "Пересечения (", "No overlaps.": "Пересечений нет.", "TBC": "Ждёт", "⚠ book": "⚠ бронь", "⚠ no no.": "⚠ нет №", "⚠ cancel": "⚠ отмена", "Email notifications failing: ": "Не работают уведомления на почту: "}, "uk": {"Add payment": "Записати оплату", "Amount": "Сума", "Note (optional)": "Нотатка (необов'язково)", "Payment history": "Історія оплат", "Balance": "Баланс", "In credit": "У плюсі", "Settled": "Усе сплачено", "of": "з", "Student file": "картка", "Enter an amount": "Введіть суму", "Ledger needs server": "Щоб записувати оплати із сумою (часткові й аванси), потрібен новий сервер (Codigo-v6.gs). Поки позначайте заняття по одному.", "Delete": "Видалити", "Timetable": "Розклад", "Unpaid": "Не сплачено", "Upcoming": "Попереду", "Others": "Інше", "Remove payment": "Прибрати оплату", "Edit lesson": "Змінити заняття", "Mark as paid": "Позначити оплату", "Change method": "Змінити спосіб", "Try again in a few minutes.": "Спробуйте ще раз за кілька хвилин.", "Enter the student name": "Вкажіть ім'я учня", "Automatic": "Авто", "Automatic price": "Автоціна", "Server out of date: this location will not be saved until you update Apps Script.": "Сервер застарів: це місце не збережеться, доки не оновите Apps Script.", "Server out of date: payments and accounts need the new Apps Script code (Codigo-v5.gs).": "Сервер застарів: для платежів і акаунтів потрібен новий код Apps Script (Codigo-v5.gs).", "Name already linked": "Акаунт з таким іменем уже прив'язано", "Owes most": "Більше боргу", "Most lessons": "Більше занять", "Last lesson": "Останнє заняття", "Everyone": "Усі", "With debt": "З боргом", "Active": "Активні", "Inactive": "Неактивні", "Sort": "Сортування", "students": "учнів", "active": "активних", "owe": "винні", "No students match": "Нікого не знайдено", "this month l": "цього місяця", "Last": "Останнє", "Next": "Наступне", "Collect": "Прийняти оплату", "Price (€)": "Ціна (€)", "Delete busy": "Видалити «зайнято»", "Paid lessons": "Оплачених занять", "My account": "Мій акаунт", "Account": "Акаунт", "Create account": "Створити акаунт", "Create my account": "Створити мій акаунт", "With an account you see your lessons, stats and payments, and can tell your coach you have paid. It is optional: you can keep requesting lessons as a guest.": "З акаунтом ви бачите свої заняття, статистику й платежі та можете повідомити тренера про оплату. Це необов'язково: можна й далі замовляти заняття як гість.", "Full name": "Ім'я та прізвище", "I already have a code": "У мене вже є код", "Personal code or link": "Особистий код або посилання", "Invalid code": "Невірний код", "Account pending: your coach has to link it to your lessons. You will see them here once he does.": "Акаунт очікує: тренер має прив'язати його до ваших занять. Ви побачите їх тут, щойно він це зробить.", "Next lessons": "Найближчі заняття", "No upcoming lessons.": "Найближчих занять немає.", "Payments": "Платежі", "I have paid": "Я оплатив(ла)", "all": "все", "Waiting for your coach to confirm": "Очікує підтвердження тренера", "Not confirmed": "Тренер не підтвердив", "Nothing to pay.": "Платити нічого. 🎉", "Copy my personal link": "Скопіювати особисте посилання", "Link copied": "Посилання скопійовано", "Sign out of my account": "Вийти з акаунта", "Signed out": "Ви вийшли з акаунта", "Sent. Your coach will confirm it.": "Надіслано. Тренер підтвердить.", "There is already an account with that name. Ask your coach for your link.": "Акаунт з таким ім'ям уже є. Попросіть посилання в тренера.", "Payments and accounts": "Платежі та акаунти", "Payments to confirm": "Платежі до підтвердження", "Nothing waiting for you.": "Нічого немає.", "Confirm": "Підтвердити", "New accounts": "Нові акаунти", "Name as in the schedule": "Ім'я як у розкладі", "Link account": "Прив'язати", "Delete account": "Видалити акаунт", "Linked accounts": "Прив'язані акаунти", "Copy link": "Скопіювати посилання", "All time": "Весь час", "Collected": "Отримано", "Pending to collect": "Очікує оплати", "No method": "Без способу", "With method": "Зі способом", "By lesson date": "За датою заняття", "Custom location (optional)": "Своє місце (необов'язково)", "e.g. another club or address": "Напр.: інший клуб чи адреса", "Exact time": "Точний час", "Dark mode": "Темна тема", "Light mode": "Світла тема", "Menu": "Меню", "Cash": "Готівка", "Card": "Картка", "Monobank": "Monobank", "lesson": "заняття", "Before the account": "До початку обліку", "Counting since": "облік з", "Students": "Учні", "Search student": "Знайти учня", "Owed in total": "Вам винні всього", "Nobody owes you anything": "Вам ніхто не винен", "No students yet": "Поки немає учнів", "lessons": "занять", "Lessons": "Занять", "Hours": "Годин", "This month": "Цього місяця", "Weeks in a row": "Тижнів поспіль", "Total spent": "Витрачено", "Owes": "Борг", "Next lesson": "Наступне заняття", "Mark all as paid": "Позначити все оплаченим", "Past lessons": "Минулі заняття", "Paid ✓": "Оплачено ✓", "Mark paid": "Оплачено", "Payment": "Оплата", "Paid": "Оплачено", "Not paid": "Не оплачено", "How to get there": "Як дістатися", "Busy, try again": "Сервер зайнятий, спробуй ще раз", "Copy week": "Копіювати тиждень", "Copy": "Копіювати", "From": "З", "To": "По", "What to copy": "Що копіювати", "Skip lessons on Xirivella days": "Пропускати заняття в дні Xirivella", "Events to create: ": "Буде створено: ", " · lessons will need their court booked": " · для занять треба буде забронювати корт", "Nothing to copy": "Нічого копіювати", "Copying… ": "Копіюю… ", "Copied: ": "Скопійовано: ", "Undoing… ": "Скасовую… ", "Copy undone": "Копіювання скасовано", "Undo last copy": "Скасувати останнє копіювання", "Copies the week shown (": "Копіює видимий тиждень (", ") to every week in the range. Court bookings are not copied.": ") на всі тижні діапазону. Бронювання кортів не копіюються.", "Court (busy)": "Корт (зайнятий)", "Court, no lesson": "Корт без заняття", "Your request": "Ваша заявка", "Request": "Заявка", "Pending": "Очікує", "⚠ cancel court ": "⚠ скасувати корт ", "Your lesson": "Ваше заняття", "Court booked": "Корт заброньовано", "⚠ cancel court": "⚠ скасувати корт", "⚠ court still to book": "⚠ корт ще не заброньовано", "⚠ no court no.": "⚠ немає номера корту", "Urbanization": "Урбанізації", "No database: changes made here are not saved when you close.": "Немає бази даних: зміни не зберігаються після закриття.", "Loading schedule…": "Завантаження розкладу…", "Could not refresh. Retrying…": "Не вдалося оновити. Повтор…", "Lesson schedule": "Розклад занять", "Coach view": "Режим тренера", "Tap a green slot and send your request": "Натисніть на зелений слот і надішліть заявку", "Requests": "Заявки", "Exit coach mode": "Вийти з режиму тренера", "Coach mode ✕": "Режим тренера ✕", "Previous week": "Попередній тиждень", "Today": "Сьогодні", "Next week": "Наступний тиждень", "Zoom out": "Зменшити", "Zoom in": "Збільшити", "Fit": "За екраном", "Free": "Вільно", "Previous month": "Попередній місяць", "Next month": "Наступний місяць", "Hours in ": "Години: ", "Hours this month": "Години за місяць", "Free · ": "Вільно · ", " more": " ще", "Lesson, no place": "Заняття без місця", "Hours this month · ": "Години за місяць · ", "Lessons per student": "Занять на учня", "+ New": "+ Нове", "That slot is no longer free": "Цей слот уже зайнятий", "Your name": "Ваше ім'я", "No preference": "Байдуже", "Optional: level, who you come with…": "За бажанням: рівень, з ким прийдете…", "Enter your name": "Введіть ваше ім'я", "Send request": "Надіслати заявку", "Request a lesson": "Запит на заняття", ". I will confirm the time": ". Я підтверджу час", " (the court is already booked)": " (корт уже заброньовано)", " and then book the court": " і потім забронюю корт", "Name": "Ім'я", "Start time": "Час початку", "Duration": "Тривалість", "Where (if you have a preference)": "Де (якщо є побажання)", "Note": "Нотатка", "Cancel": "Скасувати", "To accept (": "Очікують підтвердження (", "No pending requests.": "Немає заявок, що очікують.", "No name": "Без імені", "Prefers ": "Надає перевагу: ", "No place preference": "Місце не важливе", "Accept": "Прийняти", "Reject": "Відхилити", "Court still to book (": "Корт ще треба забронювати (", "No courts to book.": "Бронювати нічого.", "Court": "Корт", "Court confirmed": "Корт підтверджено", "Court booked ✓": "Корт заброньовано ✓", "Courts to cancel (": "Корти для скасування (", "None. Choose “Cancel court” when editing a lesson or court.": "Немає. Виберіть «Скасувати корт» під час редагування заняття чи корту.", " · court ": " · корт ", "Court cancelled": "Корт скасовано", "Already cancelled ✓": "Уже скасовано ✓", "Close": "Закрити", "Student or event name": "Ім'я учня або подія", "Court no.": "№ корту", "Court (One Pádel)": "Корт (One Pádel)", "Time accepted": "Час прийнято", "Confirmed (court booked)": "Підтверджено (корт заброньовано)", "Cancel court": "Скасувати корт", "Where": "Де", "Status": "Статус", "Do not repeat": "Не повторювати", "Weekly, 4 times": "Щотижня, 4 рази", "Weekly, 8 times": "Щотижня, 8 разів", "Weekly, 12 times": "Щотижня, 12 разів", "Tap again to delete": "Натисніть ще раз, щоб видалити", "Deleted": "Видалено", "Delete": "Видалити", "End time must be after start time": "Час закінчення має бути пізніше початку", "Saved": "Збережено", "Error: ": "Помилка: ", "Save": "Зберегти", "New event": "Нова подія", "Edit event": "Змінити подію", "Type": "Тип", "Date": "Дата", "Start": "Початок", "End": "Кінець", "Repeat": "Повтор", "Notes": "Нотатки", "Wrong PIN": "Невірний PIN", "Accepted. Book the court and mark it as confirmed.": "Прийнято. Забронюйте корт і позначте як підтверджений.", "Rejected": "Відхилено", "Request sent. I will confirm the time.": "Заявку надіслано. Я підтверджу час.", "Loading…": "Завантаження…", "My requests": "Мої заявки", "Waiting for confirmation": "Очікує підтвердження", "Time accepted · court still to book": "Час прийнято · корт ще не заброньовано", "Confirmed": "Підтверджено", "Not available": "Недоступно", "Cancelled": "Скасовано", "You have no requests.": "У вас немає заявок.", "Request cancelled": "Заявку скасовано", "Coach mode": "Режим тренера", "Enter": "Увійти", "Lesson": "Заняття", "Busy": "Зайнято", "court to be confirmed": "корт уточнюється", "to confirm": "уточнюється", " h free": " год вільно", "court ": "корт ", "Language": "Мова", "Invalid date": "Невірна дата", "Invalid time": "Невірний час", "Invalid duration": "Невірна тривалість", "Invalid place": "Невірне місце", "That slot has already passed": "Цей час уже минув", "That slot has just been taken. Please pick another.": "Цей слот щойно зайняли. Виберіть інший.", "There are too many pending requests. Please message me directly.": "Забагато заявок, що очікують. Напишіть мені напряму.", "Invalid data": "Невірні дані", "Request not found": "Заявку не знайдено", "Schedule": "Розклад", "Sync Gmail": "Синхронізувати Gmail", "Checking Gmail…": "Перевіряю Gmail…", "Up to date": "Оновлено", "Overlaps (": "Перетини (", "No overlaps.": "Перетинів немає.", "TBC": "Чекає", "⚠ book": "⚠ бронь", "⚠ no no.": "⚠ нема №", "⚠ cancel": "⚠ скасув.", "Email notifications failing: ": "Не працюють сповіщення на пошту: "}};
 (function(){var X={"es": {"Move to: ": "Mover a: "}, "ru": {"Move to: ": "Перенести на: "}, "uk": {"Move to: ": "Перенести на: "}};Object.keys(X).forEach(function(l){var m=I18N[l]||(I18N[l]={});Object.keys(X[l]).forEach(function(k){m[k]=X[l][k]})})})();
 (function(){var X={"es": {"From ": "De ", " → to ": " → a ", "+ Lesson on this court": "+ Clase en esta pista"}, "ru": {"From ": "С ", " → to ": " → на ", "+ Lesson on this court": "+ Занятие на этом корте"}, "uk": {"From ": "З ", " → to ": " → на ", "+ Lesson on this court": "+ Заняття на цьому корті"}};Object.keys(X).forEach(function(l){var m=I18N[l]||(I18N[l]={});Object.keys(X[l]).forEach(function(k){m[k]=X[l][k]})})})();
 (function(){var X={"es": {"Move court": "Mover pista", "⚠ move": "⚠ mover", "Courts to move (": "Pistas por mover (", "None. Choose “Move court” when editing a lesson.": "Ninguna. Marca «Mover pista» al editar una clase.", "Already moved ✓": "Ya movida ✓", "Court moved": "Pista movida", "Move the court in Matchpoint to: ": "Mueve la pista en Matchpoint a: "}, "ru": {"Move court": "Перенести корт", "⚠ move": "⚠ перенос", "Courts to move (": "Корты для переноса (", "None. Choose “Move court” when editing a lesson.": "Нет. Выберите «Перенести корт» при редактировании занятия.", "Already moved ✓": "Уже перенесён ✓", "Court moved": "Корт перенесён", "Move the court in Matchpoint to: ": "Перенесите корт в Matchpoint на: "}, "uk": {"Move court": "Перенести корт", "⚠ move": "⚠ перенос", "Courts to move (": "Корти для перенесення (", "None. Choose “Move court” when editing a lesson.": "Немає. Виберіть «Перенести корт» під час редагування заняття.", "Already moved ✓": "Уже перенесено ✓", "Court moved": "Корт перенесено", "Move the court in Matchpoint to: ": "Перенесіть корт у Matchpoint на: "}};Object.keys(X).forEach(function(l){var m=I18N[l]||(I18N[l]={});Object.keys(X[l]).forEach(function(k){m[k]=X[l][k]})})})();
@@ -269,7 +433,7 @@ function boxClass(x){
   if(x.k==="pend")return mine(x)?"pend mine":"pend";
   var e=x.e;
   var c=e.type==="clase"||e.type==="reserva"?(e.place||"ocupado"):e.type==="pista"?"pistaok":e.type;
-  return c+(S.owner&&(e.status==="cancelar"||e.status==="mover")?" canc":"")+((accE(e)||(S.owner&&needCourt(e)))?" acc":"")+(mine(x)?" mine":"");
+  return c+(S.owner&&(e.status==="cancelar"||e.status==="mover")?" canc":"")+((accE(e)||needCourt(e))?" acc":"")+(mine(x)?" mine":"");
 }
 /* ---------- precios (editar aquí) ---------- */
 var PRICES={p90:{dia:[55,60,60,64],cruza:[60,65,65,69],tarde:[65,70,70,74]},p60:{dia:[40,40],cruza:[45,45],tarde:[50,50]},palas:[0,0,3,5,5],tarde:1020};
@@ -279,6 +443,307 @@ function priceStr(p,d,n){if(!p)return d===60&&n>2?T("1 h lessons only for 1–2 
 function priceTag(n,pal,p){return "["+n+(n>1?" alumnos":" alumno")+" · "+pal+(pal===1?" pala":" palas")+(p?" · "+p.total+" €":"")+"]"}
 var MOVE_RE=/\s*\[desde ([^\]]*)\]$/;
 var TAG_RE=/^\[(\d) alumnos? · (\d) palas?[^\]]*\]\s*/;
+/* ---------- pagado, deudas, estadísticas del alumno y mapa ---------- */
+// Direcciones de los sitios (rellenar las que falten; sin dirección no sale el botón «Cómo llegar»)
+var ADDR={one:"One Padel Valencia, Carrer del Carboner, 27, Valencia",xiri:"https://maps.app.goo.gl/86YjjP1qgZbdN5UA7?g_st=ic",urb:""};
+function mapUrl(p){var a=ADDR[p]||"";return !a?"":/^https?:\/\//.test(a)?a:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a)}
+// «pagado» vive dentro de la etiqueta de las notas: [2 alumnos · 2 palas · 68 € · pagado]. El servidor no cambia y los alumnos no ven las notas.
+// La cuenta de deudas empieza en esta fecha: las clases anteriores se dan por cobradas (cámbiala si quieres contar desde otro día)
+var DEBT_FROM="2026-12-01";
+function settled(e){return e.date<DEBT_FROM||isPaid(e.notes)}
+var PAID_RE=/\s·\spagado(?:\s\((efectivo|tarjeta|monobank)\))?(?=\])/;
+var PAYS=[["efectivo","Cash"],["tarjeta","Card"],["monobank","Monobank"]];
+function payOf(n){var m=TAG_RE.exec(n||""),x=m&&PAID_RE.exec(m[0]);return x?(x[1]||"pagado"):""}
+function isPaid(n){return !!payOf(n)}
+function payName(p){for(var i=0;i<PAYS.length;i++)if(PAYS[i][0]===p)return T(PAYS[i][1]);return T("Paid")}
+function payTag(pay){return !pay?"":pay==="pagado"||pay===true?" · pagado":" · pagado ("+pay+")"}
+function setPaid(n,pay){n=n||"";var m=TAG_RE.exec(n);
+  if(m){var tag=m[0].trim().replace(PAID_RE,"");if(pay)tag=tag.replace(/\]$/,payTag(pay)+"]");var rest=n.slice(m[0].length);return tag+(rest?" "+rest:"")}
+  return pay?"[1 alumno · 0 palas"+payTag(pay)+"]"+(n?" "+n:""):n}
+function priceOf(e){var m=TAG_RE.exec(e.notes||""),pm=/·\s*(\d+(?:[.,]\d+)?)\s*€/.exec(m?m[0]:"");if(pm)return +pm[1].replace(",",".");
+  var p=calcPrice(e.date,e.start,e.dur,m?+m[1]:1,m?Math.min(+m[2],+m[1]):0);return p?p.total:0}
+function r2(x){return Math.round(x*100)/100}
+function eur(x){x=r2(x);return (x%1?x.toFixed(2).replace(/0$/,""):""+x).replace(".",",")}
+/* ---------- cuenta corriente (libro de pagos del servidor) ----------
+   Los pagos del libro se reparten a las clases pendientes MÁS ANTIGUAS (desde DEBT_FROM). Una clase puede quedar parcial.
+   Las clases ya marcadas «pagado» por etiqueta (sistema anterior) y las anteriores a DEBT_FROM NO entran en el reparto, así no se cuentan dos veces.
+   Saldo = pagos del libro − clases ya dadas pendientes. Si sobra, queda «a favor» y cubre las siguientes clases. */
+var AM=null;
+function lgKey(e){return (e.label||"").trim().toLowerCase()}
+function acctModel(list,key){
+  var ent=(S.lg?(S.ledger||[]):[]).filter(function(p){return p.key===key}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0)}),pool=0;
+  ent.forEach(function(p){pool+=p.amt});
+  var rem=pool,alloc={},debt=0,done=0,unpaid=[];
+  list.forEach(function(e){if(settled(e))return;var pr=priceOf(e),a=Math.max(0,Math.min(pr,rem));rem=r2(rem-a);alloc[e.id]=r2(a);
+    if(isDone(e)){done+=pr;if(pr-a>0.004){debt+=pr-a;unpaid.push(e)}}});
+  return {ent:ent,pool:r2(pool),alloc:alloc,debt:r2(debt),unpaid:unpaid,credit:r2(Math.max(0,pool-done))}}
+function allocAll(){if(AM)return AM;AM={};if(!S.lg||!(S.ledger||[]).length)return AM;var M=studentsMap();
+  Object.keys(M).forEach(function(k){var a=acctModel(M[k].list,k).alloc;Object.keys(a).forEach(function(id){AM[id]=a[id]})});return AM}
+function addPayment(key,name,amt,m,note){
+  amt=r2(amt);if(!(amt>0)){toast(T("Enter an amount"));return false}
+  var p={id:"l"+uid().replace(/[^A-Za-z0-9]/g,""),key:key,name:name,amt:amt,m:m,date:ymd(new Date()),note:note||"",ts:Date.now()};
+  S.ledger=(S.ledger||[]).concat([p]);AM=null;
+  bg(api("ownerAddPayment",S.pin,{id:p.id,key:key,name:name,amt:amt,m:m,note:note||"",date:p.date})).catch(function(){});renderBar();if(S.tab==="pay")render();return true}
+function delPayment(id){S.ledger=(S.ledger||[]).filter(function(p){return p.id!==id});AM=null;bg(api("ownerDelPayment",S.pin,id)).catch(function(){});renderBar();if(S.tab==="pay")render()}
+function isDone(e){var t=ymd(new Date());return e.date<t||(e.date===t&&e.start+e.dur<=nowMin())}
+function r1(x){return Math.round(x*10)/10}
+function studentsMap(){var M={};(S.events||[]).forEach(function(e){if(e.type!=="clase"||!(e.label||"").trim()||e.status==="cancelar")return;
+    var k=e.label.trim().toLowerCase();(M[k]=M[k]||{key:k,list:[]}).list.push(e)});
+  Object.keys(M).forEach(function(k){M[k].list.sort(function(a,b){return (a.date+("000"+a.start).slice(-4))<(b.date+("000"+b.start).slice(-4))?-1:1});M[k].name=M[k].list[M[k].list.length-1].label.trim()});return M}
+function statsOf(list){var today=ymd(new Date()),ym=today.slice(0,7),weeks={},st={n:0,h:0,month:0,spent:0,debt:0,unpaid:[],streak:0,next:null,credit:0,am:null};
+  list.forEach(function(e){if(!isDone(e)){if(!st.next)st.next=e;return}
+    st.n++;st.h+=e.dur/60;if(e.date.slice(0,7)===ym)st.month++;var pr=priceOf(e);st.spent+=pr;weeks[ymd(mon(pd(e.date)))]=1});
+  var am=acctModel(list,list.length?lgKey(list[0]):"");st.am=am;st.debt=am.debt;st.unpaid=am.unpaid;st.credit=am.credit;
+  var w=mon(new Date());if(!weeks[ymd(w)])w=addD(w,-7);while(weeks[ymd(w)]){st.streak++;w=addD(w,-7)}return st}
+function debtCount(){var M=studentsMap(),n=0;Object.keys(M).forEach(function(k){if(statsOf(M[k].list).debt>0)n++});return n}
+S.tab=lsGet("agenda-tab","hor")==="pay"?"pay":"hor";
+function payMode(){return !!S.owner&&S.tab==="pay"}
+function setTab(t){if(S.tab===t)return;S.tab=t;lsSet("agenda-tab",t);render()}
+/* estado de pago de una clase: pg pagada · pu sin pagar (ya dada) · pf próxima sin pagar · po anterior a la cuenta */
+function payState(e){if(e.type!=="clase"||e.status==="cancelar")return "";
+  if(isPaid(e.notes))return "pg";if(e.date<DEBT_FROM)return "po";
+  var a=allocAll()[e.id],pr=priceOf(e);if(a!=null&&pr>0){if(a>=pr-0.004)return "pg";if(a>0.004)return "pp"}
+  return isDone(e)?"pu":"pf"}
+function payClass(x){if(x.k!=="ev")return "dimp";var st=payState(x.e);return st?"pay "+st:"dimp "+boxClass(x).split(" ")[0]}
+function payText(x,ht){var e=x.e,st=payState(e),pr=priceOf(e),nm=(e.label||"").trim()||T("Lesson");
+  var al=allocAll()[e.id],ic=st==="pg"?"✓":st==="pp"?"◐":st==="pu"?"●":st==="pf"?"○":"–";
+  var l2=st==="pg"?(payOf(e.notes)?payName(payOf(e.notes)):T("Balance"))+(pr?" · "+eur(pr)+" €":""):st==="pp"?T("Owes")+" "+eur(pr-al)+" € ("+eur(al)+" "+T("of")+" "+eur(pr)+")":st==="po"?T("Before the account"):(pr?eur(pr)+" €":"");
+  var out=[h("b",{text:ic+" "+nm})];if((ht||40)>=30&&l2)out.push(h("span",{text:l2}));return out}
+function rn(x){return Math.round(x*10)/10}
+function weekPay(dates){var a=dates[0],z=dates[dates.length-1],c=0,pe=0,up=0;
+  (S.events||[]).forEach(function(e){var st=payState(e);if(!st||e.date<a||e.date>z)return;var pr=priceOf(e);var al=allocAll()[e.id]||0;if(st==="pg")c+=pr;else if(st==="pp"){c+=al;if(isDone(e))pe+=pr-al;else up+=pr-al}else if(st==="pu")pe+=pr;else if(st==="pf")up+=pr});
+  return {c:c,pe:pe,up:up}}
+function openPaySheet(e){
+  var pay=payOf(e.notes),st=payState(e),pr=priceOf(e),body=h("div");
+  body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:dayStr(e.date)+" · "+tm(e.start)+"–"+tm(e.start+e.dur)}),
+    h("div",{class:"sub",text:dur(e.dur)+(PNAME[e.place]?" · "+PNAME[e.place]:"")+(pr?" · "+pr+" €":"")})),
+    h("span",{class:"st "+(st==="pg"?"ok":"wait"),text:st==="pg"?"✓ "+(pay?payName(pay):T("Balance")):st==="pp"?"◐ "+T("Owes")+" "+eur(pr-(allocAll()[e.id]||0))+" €":st==="po"?T("Before the account"):st==="pf"?"○ "+T("Upcoming"):"● "+T("Unpaid")})));
+  function setP(v){closeSheet();togglePaidTo(e,v);toast(v?payName(v)+" ✓":T("Not paid"))}
+  body.appendChild(h("div",{class:"sub",style:"margin-top:8px",text:pay?T("Change method"):T("Mark as paid")}));
+  body.appendChild(h("div",{class:"acts"},PAYS.map(function(p){return h("button",{class:"btn grow"+(pay===p[0]?"":" pri"),type:"button",onclick:function(){if(pay!==p[0])setP(p[0])}},(pay===p[0]?"✓ ":"")+T(p[1]))})));
+  if(pay)body.appendChild(h("div",{class:"acts"},h("button",{class:"btn grow",type:"button",onclick:function(){setP("")}},T("Remove payment"))));
+  if(S.lg&&(e.label||"").trim())body.appendChild(h("div",{class:"acts"},h("button",{class:"btn grow",type:"button",onclick:function(){var k=lgKey(e);closeSheet();openStudent(k)}},"€ "+T("Add payment")+" · "+T("Student file"))));
+  body.appendChild(h("div",{class:"acts"},h("button",{class:"btn",type:"button",onclick:function(){closeSheet();openEvent(e,false)}},"✎ "+T("Edit lesson")),h("button",{class:"btn grow",type:"button",onclick:closeSheet},T("Close"))));
+  sheet((e.label||"").trim()||T("Lesson"),body)}
+function togglePaidTo(e,pay){var n=setPaid(e.notes,pay);if(n===(e.notes||""))return;saveEvent(Object.assign({},e,{notes:n})).catch(function(){})}
+function dayStr(ds){var d=pd(ds);return DOW[(d.getDay()+6)%7]+" "+d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3)}
+function mapLink(p){var u=mapUrl(p);return u?h("a",{class:"btn sm",href:u,target:"_blank",rel:"noopener",style:"display:inline-block;margin-top:6px;text-decoration:none"},"📍 "+T("How to get there")):null}
+/* ---------- resumen de pagos, avisos de pago y cuentas (entrenador) ---------- */
+function nrm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim()}
+function evById(id){var r=null;(S.events||[]).forEach(function(e){if(e.id===id)r=e});return r}
+function payItems(){return (S.pays||[]).filter(function(p){var e=evById(p.ev);return e&&!isPaid(e.notes)})}
+function acctNew(){return (S.accts||[]).filter(function(a){return !a.ok})}
+function avisos(){return payItems().length+acctNew().length}
+function paySummary(per){
+  var ym=ymd(new Date()).slice(0,7),by={efectivo:0,tarjeta:0,monobank:0,pagado:0},tot=0,pend=0,cnt=0,AL=allocAll();
+  (S.events||[]).forEach(function(e){if(e.type!=="clase"||e.status==="cancelar")return;
+    if(per==="month"&&e.date.slice(0,7)!==ym)return;
+    var pay=payOf(e.notes),pr=priceOf(e);
+    if(pay){by[pay]=(by[pay]||0)+pr;tot+=pr}
+    else if(e.date>=DEBT_FROM&&!settled(e)){var a=AL[e.id]||0;if(isDone(e)&&pr-a>0.004)pend+=pr-a;if(pr>0&&a>=pr-0.004)cnt++}
+    if(pay)cnt++});
+  if(S.lg)(S.ledger||[]).forEach(function(p){if(per==="month"&&String(p.date).slice(0,7)!==ym)return;by[p.m]=(by[p.m]||0)+p.amt;tot+=p.amt});
+  Object.keys(by).forEach(function(k){by[k]=r2(by[k])});
+  return {by:by,tot:r2(tot),pend:r2(pend),cnt:cnt}}
+function paySummaryBox(compact){
+  var per=lsGet("agenda-sumper","month")==="all"?"all":"month",box=h("div");
+  function draw(){box.textContent="";var s=paySummary(per);
+    function b(v,l,n){return h("div",{class:"stb"},h("b",{text:v+(n?"":" €")}),h("small",{text:l}))}
+    var per2=h("div",{class:"chips",style:"margin:6px 0"},[["month",T("This month")],["all",T("All time")]].map(function(o){return h("button",{class:"chip",type:"button","aria-pressed":per===o[0]?"true":"false",onclick:function(){per=o[0];lsSet("agenda-sumper",per);draw()}},o[1])}));
+    var note=(s.by.pagado?T("No method")+": "+s.by.pagado+" € · ":"")+T("By lesson date")+(per==="all"?" · "+T("Counting since")+" "+dayStr(DEBT_FROM):"");
+    if(compact){
+      box.appendChild(per2);
+      box.appendChild(h("div",{class:"stgrid",style:"grid-template-columns:repeat(2,1fr);margin:4px 0"},b(s.tot,T("Collected")),b(s.pend,T("Pending to collect"))));
+      box.appendChild(h("div",{class:"sub",text:T("Cash")+" "+s.by.efectivo+" € · "+T("Card")+" "+s.by.tarjeta+" € · "+T("Monobank")+" "+s.by.monobank+" € · "+s.cnt+" "+T("Paid lessons").toLowerCase()}));
+      box.appendChild(h("div",{class:"sub",text:note}));return}
+    box.appendChild(per2);
+    box.appendChild(h("div",{class:"stgrid"},b(s.by.efectivo,T("Cash")),b(s.by.tarjeta,T("Card")),b(s.by.monobank,T("Monobank")),b(s.tot,T("Collected")),b(s.pend,T("Pending to collect")),b(s.cnt,T("Paid lessons"),1)));
+    box.appendChild(h("div",{class:"sub",text:note}))}
+  box.redraw=draw;draw();return box}
+function copyLink(url,host){
+  function fb(){var i=h("input",{type:"text",readonly:true,value:url,style:"width:100%;margin-top:6px"});host.appendChild(i);i.focus();i.select()}
+  try{navigator.clipboard.writeText(url).then(function(){toast(T("Link copied"))},fb)}catch(e){fb()}}
+function resolvePay(p,ok,viaLedger){
+  var e=evById(p.ev);S.pays=(S.pays||[]).filter(function(x){return x.id!==p.id});
+  if(ok&&e&&!viaLedger)togglePaidTo(e,p.m);
+  bg(api("ownerPayResolve",S.pin,p.id,ok)).catch(function(){});renderBar()}
+function openPays(){
+  var body=h("div");
+  function draw(){body.textContent="";if(S.srv===false)body.appendChild(h("div",{class:"notice",text:T("Server out of date: payments and accounts need the new Apps Script code (Codigo-v6.gs).")}));var pl=payItems(),an=acctNew(),ok=(S.accts||[]).filter(function(a){return a.ok});
+    body.appendChild(h("div",{class:"sub",text:T("Payments to confirm")+" ("+pl.length+")"}));
+    if(!pl.length)body.appendChild(h("div",{class:"sub",text:T("Nothing waiting for you.")}));
+    pl.forEach(function(p){var e=evById(p.ev);
+      body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:p.name+" · "+priceOf(e)+" €"}),h("div",{class:"sub",text:dayStr(e.date)+" · "+tm(e.start)+"–"+tm(e.start+e.dur)+" · "+payName(p.m)})),
+        h("button",{class:"btn sm pri",style:"min-height:44px",onclick:function(){if(S.lg){var nm=(e.label||p.name||"").trim();var v=parseFloat(String(prompt(T("Amount")+" (€)",eur(priceOf(e)).replace(",","."))||"").replace(",","."));if(!(v>0))return;addPayment(lgKey(e)||nm.toLowerCase(),nm,v,p.m,"");resolvePay(p,true,true)}else resolvePay(p,true);draw()}},T("Confirm")),h("button",{class:"btn sm dng","aria-label":T("Reject"),onclick:function(){resolvePay(p,false);draw()}},"✕")))});
+    body.appendChild(h("div",{class:"sub",style:"margin-top:12px",text:T("New accounts")+" ("+an.length+")"}));
+    if(!an.length)body.appendChild(h("div",{class:"sub",text:T("Nothing waiting for you.")}));
+    an.forEach(function(a){var dup=ok.some(function(x){return x.name.toLowerCase()===a.name.toLowerCase()});var nm=h("input",{type:"text",value:a.name,style:"width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;font:inherit;background:transparent;color:inherit"});
+      body.appendChild(h("div",{class:"item",style:"display:block"},dup?h("div",{class:"sub",style:"color:var(--danger)",text:"⚠ "+T("Name already linked")}):null,h("div",{class:"sub",text:T("Name as in the schedule")}),nm,
+        h("div",{class:"row",style:"gap:6px;margin-top:8px"},h("button",{class:"btn sm pri",onclick:function(){setAcctSrv(a,"ok",nm.value.trim()||a.name);draw()}},T("Link account")),h("button",{class:"btn sm dng",onclick:function(){setAcctSrv(a,"del");draw()}},T("Delete account")))))});
+    if(ok.length){body.appendChild(h("div",{class:"sub",style:"margin-top:12px",text:T("Linked accounts")+" ("+ok.length+")"}));
+      ok.forEach(function(a){var host=h("div",{class:"grow"});host.appendChild(h("b",{text:a.name}));
+        body.appendChild(h("div",{class:"item"},host,h("button",{class:"btn sm",onclick:function(){copyLink(acctLink(a.code),host)}},T("Copy link")),h("button",{class:"btn sm dng","aria-label":T("Delete account"),onclick:function(){setAcctSrv(a,"del");draw()}},"✕")))})}
+    body.appendChild(h("div",{class:"acts"},h("button",{class:"btn grow",onclick:closeSheet},T("Close"))))}
+  draw();sheet(T("Payments and accounts"),body)}
+function setAcctSrv(a,act,name){
+  S.accts=(S.accts||[]).filter(function(x){return x.id!==a.id});if(act==="ok")S.accts.push(Object.assign({},a,{ok:true,name:name||a.name}));
+  bg(api("ownerAccountSet",S.pin,a.id,act,name||"")).catch(function(){});renderBar()}
+
+/* ---------- cuenta del alumno (opcional; el invitado sigue pudiendo pedir clases) ---------- */
+function acct(){try{var a=JSON.parse(lsGet("agenda-acct","null"));return a&&a.code?a:null}catch(e){return null}}
+function setAcct(a){lsSet("agenda-acct",a?JSON.stringify(a):"")}
+function acctLink(code){return location.origin+location.pathname+"?c="+encodeURIComponent(code)}
+function parseCode(s){s=String(s||"").trim();var m=/[?&]c=([A-Za-z0-9]+)/.exec(s);return m?m[1]:(/^[A-Za-z0-9]{6,24}$/.test(s)?s:"")}
+function probeAcct(){
+  if(S.owner||S.accSrv!==undefined||S.accBusy)return;S.accBusy=true;var a=acct();
+  api("accountInfo",a?a.code:"-").then(function(r){S.accBusy=false;S.accSrv=true;
+    if(a){if(r&&r.ok)setAcct({code:a.code,name:r.name,ok:!!r.verified});else setAcct(null)}
+    renderBar();if(S.wantAcct){S.wantAcct=false;openAccount()}
+  }).catch(function(e){S.accBusy=false;if(/Invalid data/.test(String((e&&e.message)||e)))S.accSrv=false})}
+function openAcctJoin(){
+  var name=h("input",{type:"text",value:myName(),placeholder:T("Full name"),autocomplete:"name"}),code=h("input",{type:"text",placeholder:T("Personal code or link"),autocomplete:"off"}),busy=false;
+  var go=h("button",{class:"btn pri grow",type:"button",onclick:function(){var v=name.value.trim();if(v.length<2){toast(T("Enter your name"));return}if(busy)return;busy=true;
+    api("accountCreate",v,myIds()).then(function(r){lsSet("agenda-name",v);S.myName=v;setAcct({code:r.code,name:r.name,ok:false});openAccount()}).catch(function(e){busy=false;toast(errMsg(e))})}},T("Create my account"));
+  var enter=h("button",{class:"btn",type:"button",onclick:function(){var c=parseCode(code.value);if(!c){toast(T("Invalid code"));return}
+    api("accountInfo",c).then(function(r){if(!r||!r.ok){toast(T("Invalid code"));return}setAcct({code:c,name:r.name,ok:!!r.verified});openAccount()}).catch(function(e){toast(errMsg(e))})}},T("Enter"));
+  sheet(T("My account"),h("div",null,h("div",{class:"sub",text:T("With an account you see your lessons, stats and payments, and can tell your coach you have paid. It is optional: you can keep requesting lessons as a guest.")}),
+    field(T("Full name"),name),h("div",{class:"acts"},go),
+    h("div",{class:"sub",style:"margin-top:16px",text:T("I already have a code")}),field(T("Personal code or link"),code),h("div",{class:"acts"},enter,h("button",{class:"btn",type:"button",onclick:closeSheet},T("Close")))))}
+function acctEvents(items){return (items||[]).map(function(it){var n=it.n||1,pal=it.pal||0;
+  var tag="["+n+(n>1?" alumnos":" alumno")+" · "+pal+(pal===1?" pala":" palas")+(it.price?" · "+it.price+" €":"")+(it.paid?payTag(it.paid):"")+"]";
+  return Object.assign({},it,{notes:tag,type:"clase"})}).sort(function(a,b){return (a.date+("000"+a.start).slice(-4))<(b.date+("000"+b.start).slice(-4))?-1:1})}
+function whereStr(it){var s=it.lug||PNAME[it.place]||"";if(it.court&&it.place==="one")s+=(s?" · ":"")+T("Court")+" "+it.court;return s}
+function openAccount(){
+  var a=acct();if(!a)return openAcctJoin();
+  var body=h("div",null,h("div",{class:"sub",text:T("Loading…")}));sheet(T("My account"),body);
+  api("accountData",a.code,myIds()).then(function(d){
+    if(!d||!d.ok){setAcct(null);openAcctJoin();toast(T("Invalid code"));return}
+    setAcct({code:a.code,name:d.name,ok:!!d.verified});drawAcct(body,d,a.code)}).catch(function(e){body.textContent=errMsg(e)})}
+function drawAcct(body,d,code){
+  body.textContent="";var list=acctEvents(d.items),st=statsOf(list);
+  var up=list.filter(function(e){return !isDone(e)}),past=list.filter(isDone).reverse().slice(0,40);
+  function box(v,l){return h("div",{class:"stb"},h("b",{text:""+v}),h("small",{text:l}))}
+  body.appendChild(h("div",{class:"row",style:"align-items:center"},h("b",{class:"grow",style:"font-size:17px",text:d.name}),h("span",{class:"st "+(d.verified?"ok":"wait"),text:d.verified?"✓":T("Pending")})));
+  if(!d.verified)body.appendChild(h("div",{class:"sub",style:"margin:6px 0",text:T("Account pending: your coach has to link it to your lessons. You will see them here once he does.")}));
+  if(list.length){
+    if(d.verified)body.appendChild(h("div",{class:"stgrid"},box(st.n,T("Lessons")),box(r1(st.h)+" "+UNITS[LANG][0],T("Hours")),box(st.month,T("This month")),box(st.streak,T("Weeks in a row")),box(st.spent+" €",T("Total spent")),box(st.debt+" €",T("Owes"))));
+    body.appendChild(h("div",{class:"sub",style:"margin-top:10px",text:T("Next lessons")}));
+    if(!up.length)body.appendChild(h("div",{class:"sub",text:T("No upcoming lessons.")}));
+    var STT={aceptada:T("Time accepted · court still to book"),confirmada:T("Confirmed")};
+    up.forEach(function(e){body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:dayStr(e.date)+" · "+tm(e.start)+"–"+tm(e.start+e.dur)}),
+      h("div",{class:"sub",text:dur(e.dur)+" · "+whereStr(e)}),h("span",{class:"st "+(e.status==="confirmada"?"ok":"wait"),text:STT[e.status]||e.status}),h("div",null,mapLink(e.place)))))});
+    if(d.verified&&S.accSrv&&st.unpaid.length){
+      body.appendChild(h("div",{class:"sub",style:"margin-top:10px",text:T("Payments")}));
+      var todo=st.unpaid.filter(function(e){return e.pay!=="pend"});
+      st.unpaid.forEach(function(e){var pr=priceOf(e),extra;
+        if(e.pay==="pend")extra=h("span",{class:"st wait",text:T("Waiting for your coach to confirm")+" · "+payName(e.payM)});
+        else extra=h("div",null,e.pay==="rech"?h("div",{class:"sub",text:T("Not confirmed")}):null,h("div",{class:"sub",text:T("I have paid")+":"}),h("div",{class:"row",style:"gap:6px;margin-top:4px"},PAYS.map(function(p){return h("button",{class:"btn sm pri",onclick:function(){sendPay(code,[e.ev],p[0])}},T(p[1]))})));
+        body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:dayStr(e.date)+" · "+tm(e.start)+" · "+pr+" €"}),extra)))});
+      if(todo.length>1){var tt=todo.reduce(function(s,e){return s+priceOf(e)},0);
+        body.appendChild(h("div",{class:"sub",style:"margin-top:6px",text:T("I have paid")+" · "+T("all")+" ("+tt+" €):"}));
+        body.appendChild(h("div",{class:"acts"},PAYS.map(function(p){return h("button",{class:"btn pri grow",onclick:function(){sendPay(code,todo.map(function(e){return e.ev}),p[0])}},T(p[1]))})))}}
+    else if(d.verified&&S.accSrv)body.appendChild(h("div",{class:"sub",style:"margin-top:10px",text:T("Nothing to pay.")}));
+    if(past.length){body.appendChild(h("div",{class:"sub",style:"margin-top:10px",text:T("Past lessons")}));
+      past.forEach(function(e){var pay=payOf(e.notes),old=e.date<DEBT_FROM&&!pay;
+        body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:dayStr(e.date)+" · "+tm(e.start)+"–"+tm(e.start+e.dur)}),h("div",{class:"sub",text:dur(e.dur)+" · "+whereStr(e)+(priceOf(e)?" · "+priceOf(e)+" €":"")})),
+          old?null:h("span",{class:"st "+(pay?"ok":"wait"),text:pay?payName(pay)+" ✓":e.pay==="pend"?T("Waiting for your coach to confirm"):T("Not paid")})))})}}
+  var host=h("div");
+  body.appendChild(host);
+  body.appendChild(h("div",{class:"acts"},h("button",{class:"btn",onclick:function(){copyLink(acctLink(code),host)}},T("Copy my personal link")),
+    h("button",{class:"btn dng",onclick:function(){setAcct(null);closeSheet();renderBar();toast(T("Signed out"))}},T("Sign out of my account")),h("button",{class:"btn grow",onclick:closeSheet},T("Close"))))}
+function sendPay(code,evs,m){api("accountPay",code,evs,m,myIds()).then(function(){toast(T("Sent. Your coach will confirm it."));openAccount()}).catch(function(e){toast(errMsg(e))})}
+function openMenu(nReq,pc){
+  function it(icon,label,fn,bad){return h("button",{class:"btn",style:"display:flex;width:100%;align-items:center;gap:10px;margin:5px 0;padding:13px 14px;text-align:left",onclick:fn},h("span",{style:"width:22px;text-align:center",text:icon}),h("span",{class:"grow",text:label}),bad||null)}
+  var nd=debtCount(),na=avisos();
+  sheet(T("Menu"),h("div",null,
+    it("📥",T("Requests"),openRequests,h("span",null,nReq?h("span",{class:"badge rq",text:""+nReq}):null,pc?h("span",{class:"badge",text:""+pc}):null)),
+    it("👥",T("Students"),openStudents,nd?h("span",{class:"badge",text:""+nd}):null),
+    it("💶",T("Payments and accounts"),openPays,na?h("span",{class:"badge pg",text:""+na}):null),
+    it("⧉",T("Copy week"),openCopy),
+    it("↻",T("Sync Gmail"),function(){closeSheet();syncNow(true)}),
+    it(PK_THEME.get()==="dark"?"☀":"🌙",PK_THEME.get()==="dark"?T("Light mode"):T("Dark mode"),function(){PK_THEME.toggle();closeSheet();render()}),
+    it("🌐",T("Language")+" ("+LANG.toUpperCase()+")",openLang),
+    it("⏏",T("Exit coach mode"),function(){closeSheet();logout()}),
+    h("div",{class:"acts"},h("button",{class:"btn grow",onclick:closeSheet},T("Close")))))}
+function openStudents(){
+  var ym=ymd(new Date()).slice(0,7),arr=[];
+  function build(){var M=studentsMap();arr=Object.keys(M).map(function(k){var s=M[k],last=null,mth=0;s.st=statsOf(s.list);
+    s.list.forEach(function(e){if(isDone(e))last=e.date;if(e.date.slice(0,7)===ym)mth++});
+    s.last=last;s.mth=mth;s.act=mth>0||!!s.st.next;return s})}
+  build();var sumBox=paySummaryBox(true);
+  var filt=lsGet("agenda-sfilt","all"),sort=lsGet("agenda-ssort","debt");
+  var SORTS=[["debt",T("Owes most")],["n",T("Most lessons")],["last",T("Last lesson")],["name",T("Name")]];
+  var FILTS=[["all",T("Everyone"),function(){return true}],["debt",T("With debt"),function(s){return s.st.debt>0}],["act",T("Active"),function(s){return s.act}],["off",T("Inactive"),function(s){return !s.act}]];
+  var q=h("input",{type:"text",placeholder:T("Search student"),autocomplete:"off",style:"width:100%;margin:8px 0;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;font:inherit;background:transparent;color:inherit"}),
+      list=h("div"),chipsBox=h("div",{class:"chips",style:"margin:4px 0"}),sortS=h("select",{style:"padding:7px 10px;border:1px solid var(--line2);border-radius:10px;font:inherit;background:transparent;color:inherit","aria-label":T("Sort")},SORTS.map(function(o){return h("option",{value:o[0],text:o[1]})})),
+      head=h("div",{class:"sub",style:"margin:6px 0"}),openPay=null;
+  sortS.value=sort;
+  function cmp(a,b){var nm=a.name<b.name?-1:1;
+    if(sort==="name")return nm;
+    if(sort==="n")return b.st.n-a.st.n||nm;
+    if(sort==="last")return (b.last||"")<(a.last||"")?-1:(b.last||"")>(a.last||"")?1:nm;
+    return b.st.debt-a.st.debt||b.st.n-a.st.n||nm}
+  function draw(){
+    var tot=0,nd=0,na=0;arr.forEach(function(s){tot+=s.st.debt;if(s.st.debt>0)nd++;if(s.act)na++});
+    head.textContent=arr.length+" "+T("students")+" · "+na+" "+T("active")+" · "+(nd?nd+" "+T("owe")+" ("+eur(tot)+" €)":T("Nobody owes you anything"))+" · "+T("Counting since")+" "+dayStr(DEBT_FROM);
+    chipsBox.textContent="";FILTS.forEach(function(f){var c=arr.filter(f[2]).length;chipsBox.appendChild(h("button",{class:"chip",type:"button","aria-pressed":filt===f[0]?"true":"false",onclick:function(){filt=f[0];lsSet("agenda-sfilt",filt);draw()}},f[1]+" "+c))});
+    list.textContent="";var v=q.value.trim().toLowerCase(),f=FILTS.filter(function(x){return x[0]===filt})[0][2];
+    var rows=arr.filter(function(s){return f(s)&&(!v||s.name.toLowerCase().indexOf(v)>=0)}).sort(cmp);
+    if(!arr.length)list.appendChild(h("div",{class:"sub",text:T("No students yet")}));
+    else if(!rows.length)list.appendChild(h("div",{class:"sub",style:"padding:10px 0",text:T("No students match")}));
+    rows.forEach(function(s){var d=s.st.debt,nx=s.st.next,
+      info=s.st.n+" "+(s.st.n===1?T("lesson"):T("lessons"))+" · "+s.mth+" "+T("this month l")+(s.last?" · "+T("Last")+" "+dayStr(s.last):""),
+      nxt=nx?T("Next")+" "+dayStr(nx.date)+" "+tm(nx.start):"",
+      right=d?h("button",{class:"st wait",type:"button","aria-label":T("Collect"),style:"border:0;font:inherit;cursor:pointer",onclick:function(ev){ev.stopPropagation();openPay=openPay===s.key?null:s.key;draw()}},eur(d)+" € ▾"):h("span",{class:"st ok",text:s.st.credit>0?T("In credit")+" "+eur(s.st.credit)+" €":"✓"});
+      var row=h("div",{class:"item",style:"cursor:pointer;flex-wrap:wrap",onclick:function(){openStudent(s.key)}},
+        h("div",{class:"grow",style:"min-width:0"},h("b",{text:s.name}),h("div",{class:"sub",text:info}),nxt?h("div",{class:"sub",text:nxt}):null),right);
+      if(d&&openPay===s.key)row.appendChild(S.lg?h("div",{style:"width:100%;margin-top:6px",onclick:function(ev){ev.stopPropagation()}},
+        (function(){var am=h("input",{type:"text",inputmode:"decimal",value:eur(d).replace(",","."),"aria-label":T("Amount"),autocomplete:"off",style:"width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;font:inherit;background:transparent;color:inherit;min-height:44px"});
+          return h("div",null,h("div",{class:"sub",text:T("Amount")+" (€)"}),am,h("div",{class:"row",style:"gap:6px;margin-top:6px"},PAYS.map(function(m){return h("button",{class:"btn sm pri grow",type:"button",style:"min-height:44px",onclick:function(ev){ev.stopPropagation();var v=parseFloat(am.value.replace(",","."));
+            if(addPayment(s.key,s.name,v,m[0],"")){toast(s.name+" · "+eur(v)+" € · "+T(m[1]));openPay=null;build();draw();sumBox.redraw()}}},T(m[1]))})))})())
+        :h("div",{class:"row",style:"gap:6px;width:100%;margin-top:6px",onclick:function(ev){ev.stopPropagation()}},
+        PAYS.map(function(m){return h("button",{class:"btn sm pri grow",type:"button",onclick:function(ev){ev.stopPropagation();s.st.unpaid.forEach(function(e){togglePaidTo(e,m[0])});toast(s.name+" · "+d+" € · "+T(m[1]));openPay=null;
+          build();draw();sumBox.redraw()}},T(m[1]))})));
+      list.appendChild(row)})}
+  sortS.onchange=function(){sort=sortS.value;lsSet("agenda-ssort",sort);draw()};
+  q.oninput=draw;
+  var body=h("div",{class:"stu"},sumBox,head,q,chipsBox,h("div",{class:"row",style:"align-items:center;justify-content:flex-end;gap:8px;margin:6px 0"},h("small",{class:"sub",text:T("Sort")+":"}),sortS),list);
+  draw();
+  body.appendChild(h("div",{class:"acts"},h("button",{class:"btn grow",onclick:closeSheet},T("Close"))));
+  sheet(T("Students"),body)}
+function openStudent(key){
+  var s=studentsMap()[key];if(!s)return openStudents();
+  var st=statsOf(s.list),body=h("div");
+  function box(v,l){return h("div",{class:"stb"},h("b",{text:""+v}),h("small",{text:l}))}
+  body.appendChild(h("div",{class:"stgrid"},box(st.n,T("Lessons")),box(r1(st.h)+" "+UNITS[LANG][0],T("Hours")),box(st.month,T("This month")),box(st.streak,T("Weeks in a row")),box(eur(st.spent)+" €",T("Total spent")),box(st.credit>0&&!st.debt?eur(st.credit)+" €":eur(st.debt)+" €",st.credit>0&&!st.debt?T("In credit"):T("Owes"))));
+  body.appendChild(h("div",{class:"sub",style:"font-weight:700",text:st.debt>0?T("Owes")+" "+eur(st.debt)+" €":st.credit>0?T("In credit")+" "+eur(st.credit)+" €":T("Settled")}));
+  if(st.next)body.appendChild(h("div",{class:"sub"},T("Next lesson")+": "+dayStr(st.next.date)+" · "+tm(st.next.start)+"–"+tm(st.next.start+st.next.dur)+(PNAME[st.next.place]?" · "+PNAME[st.next.place]:""),h("br"),mapLink(st.next.place)));
+  if(S.lg){
+    var amI=h("input",{type:"text",inputmode:"decimal",value:st.debt?eur(st.debt).replace(",","."):"",placeholder:"0",autocomplete:"off",style:"width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;font:inherit;background:transparent;color:inherit;min-height:44px"}),
+        ntI=h("input",{type:"text",placeholder:T("Note (optional)"),autocomplete:"off",style:"width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;font:inherit;background:transparent;color:inherit;min-height:44px;margin-top:6px"});
+    body.appendChild(h("div",{class:"sub",style:"margin-top:10px;font-weight:700",text:T("Add payment")}));
+    body.appendChild(h("div",{class:"sub",text:T("Amount")+" (€)"}));body.appendChild(amI);body.appendChild(ntI);
+    body.appendChild(h("div",{class:"acts"},PAYS.map(function(p){return h("button",{class:"btn pri grow",type:"button",style:"min-height:44px",onclick:function(){var v=parseFloat(amI.value.replace(",","."));if(addPayment(key,s.name,v,p[0],ntI.value.trim())){toast(eur(v)+" € · "+T(p[1]));openStudent(key)}}},T(p[1]))})));
+    if(st.am.ent.length){body.appendChild(h("div",{class:"sub",style:"margin-top:10px",text:T("Payment history")}));
+      st.am.ent.slice().reverse().forEach(function(p){var armed=false,del=h("button",{class:"btn sm dng",type:"button","aria-label":T("Delete"),style:"min-height:44px;min-width:44px",onclick:function(){if(!armed){armed=true;del.textContent=T("Tap again to delete");return}delPayment(p.id);openStudent(key)}},"✕");
+        body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:eur(p.amt)+" € · "+payName(p.m)}),h("div",{class:"sub",text:dayStr(p.date)+(p.note?" · "+p.note:"")})),del))})}
+  }else{
+    body.appendChild(h("div",{class:"notice",text:T("Ledger needs server")}));
+    if(st.debt){body.appendChild(h("div",{class:"sub",style:"margin-top:8px",text:T("Mark all as paid")+" ("+eur(st.debt)+" €)"}));
+      body.appendChild(h("div",{class:"acts"},PAYS.map(function(p){return h("button",{class:"btn pri grow",onclick:function(){st.unpaid.forEach(function(e){togglePaidTo(e,p[0])});openStudent(key)}},T(p[1]))})))}}
+  var past=s.list.filter(isDone).reverse().slice(0,40);
+  if(past.length)body.appendChild(h("div",{class:"sub",style:"margin-top:10px",text:T("Past lessons")}));
+  past.forEach(function(e){var pay=payOf(e.notes),old=e.date<DEBT_FROM&&!pay,pr=priceOf(e),nt=(e.notes||"").replace(TAG_RE,"").replace(MOVE_RE,"").trim(),side=null,extra=null;
+    var al=st.am.alloc[e.id]||0;
+    if(old)side=h("span",{class:"st",text:T("Before the account")});
+    else if(!pay&&pr>0&&al>=pr-0.004)side=h("span",{class:"st ok",text:"✓ "+T("Balance")});
+    else if(!pay&&al>0.004)side=h("span",{class:"st wait",text:"◐ "+T("Owes")+" "+eur(pr-al)+" €"});
+    else if(pay)side=h("button",{class:"btn sm",onclick:function(){togglePaidTo(e,"");openStudent(key)}},payName(pay)+" ✓");
+    if(!old&&!pay&&!(pr>0&&al>=pr-0.004)&&!S.lg)extra=h("div",{class:"row",style:"gap:6px;margin-top:6px"},PAYS.map(function(p){return h("button",{class:"btn sm pri",onclick:function(){togglePaidTo(e,p[0]);openStudent(key)}},T(p[1]))}));
+    body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:dayStr(e.date)+" · "+tm(e.start)+"–"+tm(e.start+e.dur)}),
+      h("div",{class:"sub",text:dur(e.dur)+(PNAME[e.place]?" · "+PNAME[e.place]:"")+(pr?" · "+pr+" €":"")}),nt?h("div",{class:"sub",text:nt}):null,extra),side))});
+  body.appendChild(h("div",{class:"acts"},h("button",{class:"btn",onclick:openStudents},"‹ "+T("Students")),h("button",{class:"btn grow",onclick:closeSheet},T("Close"))));
+  sheet(s.name,body)}
 function priceTable(){
   function tb(title,rows,cols){var t=h("table",{class:"ptab"},h("tr",null,[h("th",{text:title})].concat(cols.map(function(c){return h("th",{text:c})}))));
     rows.forEach(function(r){t.appendChild(h("tr",null,[h("td",{text:r[0]})].concat(r[1].map(function(v){return h("td",null,""+v,h("small",{text:"€"}))}))))});return t}
@@ -320,7 +785,7 @@ function boxText(x,ht){
     return po}
   var name=(S.owner&&e.label)||(mine(x)?T("Your lesson"):e.type==="clase"?T("Lesson"):e.type==="upv"?"UPV":e.type==="entreno"?"Entreno":e.type==="reserva"?T("Court booked"):T("Busy"));
   var av=(ht||40)-4,n=av<10.5?1:1+Math.floor((av-10.5)/8.8);
-  var place=e.place&&(e.type==="clase"||e.type==="reserva")?PNAME[e.place]:"";
+  var place=e.place&&(e.type==="clase"||e.type==="reserva")?PNAME[e.place]:"";if(S.owner&&e.lug&&(e.type==="clase"||e.type==="reserva"))place="📍 "+e.lug;
   var cl="",bd="";
   var short=function(c){c=String(c);return c.length>4?c.slice(0,3):c};
   if(S.owner&&e.status==="cancelar"){cl=T("⚠ cancel");bd="⚠"}
@@ -338,7 +803,7 @@ function boxText(x,ht){
 }
 
 /* ---------- render ---------- */
-function render(){renderBar();renderNote();
+function render(){AM=null;renderBar();renderNote();
   var m=document.getElementById("main");m.textContent="";
   m.appendChild(renderGrid());
   renderFab();renderFoot();
@@ -363,27 +828,33 @@ function nav(n){
   else d=addD(d,n*(S.view==="week"?7:1));
   S.date=d;render();
 }
+window.addEventListener("resize",function(){if(window.__barFit)window.__barFit()});
 function renderBar(){
   var b=document.getElementById("bar");b.textContent="";
+  (function(){var nw=new Date();nw.setHours(0,0,0,0);var now2=new Date(),mv=mon(S.date).getTime(),mn=mon(nw).getTime(),wk=mv===mn?((nw.getDay()+6)%7+(now2.getHours()*60+now2.getMinutes())/1440)/7:mv<mn?1:0;function fit(){var g=document.querySelector(".wk");if(S.view!=="week"||!g){b.style.removeProperty("--wkpx");return}
+    var r=g.getBoundingClientRect(),br=b.getBoundingClientRect();b.style.setProperty("--wkpx",(wk>0?Math.max(0,r.left-br.left)+28+wk*(r.width-28):0)+"px")}
+  window.__barFit=function(){b.style.setProperty("--wk",""+wk);fit()};
+  if(!b.__wk){b.__wk=1;b.style.setProperty("--wk","0");b.style.setProperty("--wkpx","0px");requestAnimationFrame(function(){requestAnimationFrame(function(){window.__barFit()})})}else{b.style.setProperty("--wk",""+wk);requestAnimationFrame(fit)}})();
   var nReq=S.owner?pendingItems().filter(function(i){return i.status==="pendiente"&&future(i)}).length:0;
   var pc=S.owner?S.events.filter(function(e){return (e.status==="cancelar"||e.status==="mover"||accE(e))&&future(e)}).length+overlaps().length:0;
   var mc=S.owner?0:myCount();
   var myc=0;
   var views=[["day","Día"],["week","Semana"],["month","Mes"]];
   var r1=h("div",{class:"row"},
-    h("div",{class:"grow",style:"min-width:150px"},h("div",{class:"title",text:T("Schedule"),onclick:titleTap,style:"user-select:none;-webkit-user-select:none"}),h("div",{class:"sub",text:S.owner?T("Coach view"):T("Tap a green slot and send your request")})),
-    h("button",{class:"btn sm","aria-label":T("Language"),title:T("Language"),onclick:openLang},"🌐 "+LANG.toUpperCase()),
+    h("div",{class:"grow",style:"min-width:150px"},h("div",{class:"title",text:T("Schedule"),onclick:titleTap,style:"user-select:none;-webkit-user-select:none"}),h("div",{class:"sub",text:(S.owner?T("Coach view"):T("Tap a green slot and send your request"))+""})),
+    !S.owner?h("button",{class:"btn sm thm","aria-label":T("Dark mode"),title:T("Dark mode"),onclick:function(){PK_THEME.toggle();render()}},PK_THEME.get()==="dark"?"☀":"🌙"):null,
+    !S.owner?h("button",{class:"btn sm","aria-label":T("Language"),title:T("Language"),onclick:openLang},"🌐 "+LANG.toUpperCase()):null,
+    !S.owner&&S.accSrv?h("button",{class:"btn sm","aria-label":T("My account"),title:T("My account"),onclick:openAccount},"👤 "+(acct()?T("Account"):T("Create account"))):null,
     !S.owner&&myFuture().length?h("button",{class:"btn",onclick:openMine},T("My requests"),mc?h("span",{class:"badge",text:""+mc}):null):null,
-    S.owner?h("button",{class:"btn sm",title:T("Sync Gmail"),"aria-label":T("Sync Gmail"),onclick:function(){syncNow(true)}},"↻"):null,
-    S.owner?h("button",{class:"btn",onclick:openRequests},T("Requests"),nReq?h("span",{class:"badge rq",title:T("Requests"),text:""+nReq}):null,pc?h("span",{class:"badge",text:""+pc}):null):null,
-    S.owner?h("button",{class:"btn sm",title:T("Exit coach mode"),onclick:logout},T("Coach mode ✕")):null);
+    S.owner?h("button",{class:"btn","aria-label":T("Menu"),title:T("Menu"),style:"font-size:18px;line-height:1",onclick:function(){openMenu(nReq,pc)}},"☰",nReq?h("span",{class:"badge rq",text:""+nReq}):null,pc?h("span",{class:"badge",text:""+pc}):null,avisos()?h("span",{class:"badge pg",text:""+avisos()}):null):null);
   var r2=h("div",{class:"row"},
     h("button",{class:"btn",onclick:openPicker,"aria-haspopup":"dialog"},MN[S.date.getMonth()]+" ▾"),
     h("button",{class:"btn sm","aria-label":T("Previous week"),onclick:function(){S.anim="r";nav(-1)}},"‹"),
     h("button",{class:"btn sm",onclick:function(){S.date=new Date();S.date.setHours(0,0,0,0);render()}},T("Today")),
     h("button",{class:"btn sm","aria-label":T("Next week"),onclick:function(){S.anim="l";nav(1)}},"›"),
-    h("div",{class:"sub grow",style:"font-weight:600;color:var(--ink);min-width:120px",text:periodLabel()}),
-    S.owner?h("button",{class:"btn sm",title:T("Copy week"),onclick:openCopy},"⧉ "+T("Copy week")):null);
+    h("div",{class:"sub grow",style:"font-weight:600;color:var(--ink);min-width:120px",text:periodLabel()}));
+  var r0=S.owner?h("div",{class:"row"},h("div",{class:"seg",role:"tablist"},
+    [["hor","🗓 "+T("Timetable")],["pay","€ "+T("Payments")]].map(function(t){return h("button",{class:"segb",type:"button",role:"tab","aria-selected":S.tab===t[0]?"true":"false",onclick:function(){setTab(t[0])}},t[1])}))):null;
   var r3=h("div",{class:"row"});
   {
     r3.appendChild(h("div",{class:"zoom"},
@@ -392,10 +863,14 @@ function renderBar(){
       h("button",{class:"btn sm",onclick:fit},T("Fit"))));
   }
   var lg=h("div",{class:"legend grow"});
-  var L=[["one","One Pádel"],["xiri","Xirivella"],["urb",T("Urbanization")],["upv","UPV"],["ent","Entreno"],["occ",T("Busy")],["pq1",T("Request")]];if(!S.owner)L.unshift(["free",T("Free")]);
+  var L=payMode()?[["pg","✓ "+T("Paid")],["pu","● "+T("Unpaid")],["pf","○ "+T("Upcoming")],["po","– "+T("Before the account")],["occ",T("Others")]]:[["one","One Pádel"],["xiri","Xirivella"],["urb",T("Urbanization")],["upv","UPV"],["ent","Entreno"],["occ",T("Busy")],["pq1",T("Request")]];if(!S.owner)L.unshift(["free",T("Free")]);
   L.forEach(function(l){lg.appendChild(h("span",{class:"lg"},h("i",{style:"background:var(--"+l[0]+")"+(l[0]==="pq1"?";border:1px dashed var(--pq-line)":"")}),l[1]))});
   r3.appendChild(lg);
-  b.appendChild(r1);b.appendChild(r2);b.appendChild(r3);
+  if(payMode()){var wd=[],st0=S.view==="week"?mon(S.date):S.date,nn=S.view==="week"?7:1,q;for(q=0;q<nn;q++)wd.push(ymd(addD(st0,q)));var wp=weekPay(wd);
+    b.appendChild(r1);b.appendChild(r2);if(r0)b.appendChild(r0);
+    b.appendChild(h("div",{class:"paysum"},h("span",{class:"ps ok",text:"✓ "+T("Collected")+" "+rn(wp.c)+" €"}),h("span",{class:"ps bad",text:"● "+T("Pending")+" "+rn(wp.pe)+" €"}),wp.up?h("span",{class:"ps",text:"○ "+T("Upcoming")+" "+rn(wp.up)+" €"}):null));
+    b.appendChild(r3);return}
+  b.appendChild(r1);b.appendChild(r2);if(r0)b.appendChild(r0);b.appendChild(r3);
 }
 var tapN=0,tapT;function titleTap(){if(S.owner)return;tapN++;clearTimeout(tapT);tapT=setTimeout(function(){tapN=0},900);if(tapN>=3){tapN=0;askPin()}}
 var PK=null;
@@ -434,7 +909,7 @@ function renderGrid(){
   for(i=0;i<n;i++)dates.push(addD(start,i));
   var mainEl=document.getElementById("main"),availH=Math.max(260,mainEl.clientHeight-52);
   var H=Math.max(8,Math.round(availH/SLOTS*S.z*10)/10);
-  var sc=h("div",{class:"scroller",style:"--h:"+H+"px;--n:"+n});
+  var sc=h("div",{class:"scroller"+(payMode()?" payv":""),style:"--h:"+H+"px;--n:"+n});
   var wk=h("div",{class:"wk"});
   wk.appendChild(h("div",{class:"corner"}));
   var today=ymd(new Date());
@@ -509,14 +984,15 @@ function dayCol(d,H){
   items.forEach(function(x){
     if(!S.owner&&x.k==="ev"&&x.e.type==="pista"&&x.e.status==="cancelar")return;
     var top=(x.start-DAY0)/30*H,ht=x.dur/30*H;
-    col.appendChild(h("div",{class:"ev "+boxClass(x),style:"top:"+top+"px;height:"+(ht-1)+"px",role:"button",tabindex:"0",
-      onclick:function(ev){ev.stopPropagation();onEvent(x)}},boxText(x,ht-1)));
+    var pm=payMode();col.appendChild(h("div",{class:"ev "+(pm?payClass(x):boxClass(x)),style:"top:"+top+"px;height:"+(ht-1)+"px",role:"button",tabindex:"0",
+      onclick:function(ev){ev.stopPropagation();onEvent(x)}},pm&&x.k==="ev"&&payState(x.e)?payText(x,ht-1):boxText(x,ht-1)));
   });
   if(ds===today){var n=nowMin();if(n>=DAY0&&n<=DAY1)col.appendChild(h("div",{class:"nowline",style:"top:"+((n-DAY0)/30*H)+"px"}))}
   return col;
 }
 function onFree(ds,start,end){if(S.owner)openEvent({date:ds,start:start,dur:90,type:"clase",place:defPlace(ds),status:"aceptada"},true);else openRequest(ds,start)}
 function onEvent(x){
+  if(payMode()&&x.k==="ev"&&payState(x.e)){openPaySheet(x.e);return}
   if(!S.owner&&x.k==="ev"&&x.e.type==="pista"){onFree(x.e.date,x.start,x.start+x.dur);return}
   if(S.owner&&x.k==="ev"&&x.e.type==="ocupado"){var o=x.e;
     openEvent({date:o.date,start:x.start,dur:Math.min(x.dur,90),type:"clase",place:defPlace(o.date),status:"aceptada"},true,
@@ -574,7 +1050,10 @@ function renderFab(){
 }
 
 /* ---------- sheets ---------- */
-function closeSheet(){document.getElementById("layer").textContent=""}
+var __closeT=0;
+function closeSheet(){__closeT=Date.now();document.getElementById("layer").textContent=""}
+// el segundo toque de un doble toque en «Guardar» caía sobre el calendario y abría una hoja fantasma: se ignora justo después de cerrar una hoja
+document.addEventListener("click",function(e){if(Date.now()-__closeT<400&&!(e.target.closest&&e.target.closest("#layer"))){e.stopPropagation();e.preventDefault()}},true);
 function sheet(title,body,lock){
   var L=document.getElementById("layer");L.textContent="";
   var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov&&!lock)closeSheet()}},h("div",{class:"sheet",role:"dialog","aria-label":title},h("h2",{text:title}),body));
@@ -593,7 +1072,12 @@ function chips(opts,val,on,disabledFn){
   return box;
 }
 function field(label,el){return h("div",{class:"f"},h("label",{text:label}),el)}
-function timeSelect(val,min,max){var s=h("select");for(var m=min;m<=max;m+=30)s.appendChild(h("option",{value:""+m,text:tm(m),selected:m===val?true:null}));return s}
+function timeSelect(val,min,max){var s=h("select"),has=false;for(var m=min;m<=max;m+=30){if(m===val)has=true;s.appendChild(h("option",{value:""+m,text:tm(m),selected:m===val?true:null}))}
+  if(!has&&val>=min&&val<=max)setSel(s,val);return s}
+function setSel(sel,m){var ex=null,before=null;[].forEach.call(sel.options,function(o){if(+o.value===m)ex=o;else if(!before&&+o.value>m)before=o});
+  if(!ex){ex=h("option",{value:""+m,text:tm(m)});sel.insertBefore(ex,before)}sel.value=""+m}
+function hhmm(m){return p2(Math.floor(m/60))+":"+p2(m%60)}
+function parseHM(v){var m=/^(\d{1,2}):(\d{2})/.exec(v||"");return m?+m[1]*60+ +m[2]:-1}
 
 /* student: request */
 function openRequest(ds,start){
@@ -711,10 +1195,15 @@ function openEvent(e0,isNew,extra){
   var endS=timeSelect(Math.min(e.start+e.dur,DAY1),DAY0+30,DAY1);
   startS.onchange=function(){var d=Math.max(30,e.dur||60);var v=Math.min(+startS.value+d,DAY1);endS.value=""+v};
   endS.onchange=function(){e.dur=Math.max(30,+endS.value-(+startS.value))};
+  var tS=h("input",{type:"time",step:"60",value:hhmm(+startS.value)}),tE=h("input",{type:"time",step:"60",value:hhmm(+endS.value)});
+  tS.onchange=function(){var m=parseHM(tS.value);if(m<DAY0||m>DAY1-5){toast(T("Invalid time"));tS.value=hhmm(+startS.value);return}setSel(startS,m);startS.dispatchEvent(new Event("change"));tE.value=hhmm(+endS.value)};
+  tE.onchange=function(){var m=parseHM(tE.value);if(m<=+startS.value||m>DAY1){toast(T("End time must be after start time"));tE.value=hhmm(+endS.value);return}setSel(endS,m);endS.dispatchEvent(new Event("change"))};
+  startS.addEventListener("change",function(){tS.value=hhmm(+startS.value);tE.value=hhmm(+endS.value)});endS.addEventListener("change",function(){tE.value=hhmm(+endS.value)});
+  var lug=h("input",{type:"text",value:e.lug||"",placeholder:T("e.g. another club or address"),autocomplete:"off"}),lugF=field(T("Custom location (optional)"),lug);if(S.srv===false)lugF.appendChild(h("div",{class:"sub",style:"color:var(--danger)",text:T("Server out of date: this location will not be saved until you update Apps Script.")}));
   var court=h("input",{type:"text",inputmode:"numeric",value:e.court||"",placeholder:T("Court no.")});
   var courtF=field(T("Court (One Pádel)"),court);
   var placeBox,statusBox;
-  function sync(){courtF.hidden=!(e.place==="one"&&(e.type==="clase"||e.type==="reserva"||e.type==="pista"));placeF.hidden=!(e.type==="clase"||e.type==="reserva"||e.type==="pista");statusF.hidden=!(e.type==="clase"||e.type==="pista");grpF.hidden=e.type!=="clase";upd()}
+  function sync(){courtF.hidden=!(e.place==="one"&&(e.type==="clase"||e.type==="reserva"||e.type==="pista"));placeF.hidden=!(e.type==="clase"||e.type==="reserva"||e.type==="pista");lugF.hidden=!(e.type==="clase"||e.type==="reserva");statusF.hidden=!(e.type==="clase"||e.type==="pista");grpF.hidden=e.type!=="clase";payF.hidden=e.type!=="clase";upd()}
   var typeBox=chips(TYPES,e.type,function(v){e.type=v;sync()});
   placeBox=chips(PLACES,e.place||"",function(v){e.place=v;sync()});
   statusBox=chips([["aceptada",T("Time accepted")],["confirmada",T("Confirmed (court booked)")],["mover",T("Move court")],["cancelar",T("Cancel court")]],e.status==="aceptada"||e.status==="cancelar"||e.status==="mover"?e.status:"confirmada",function(v){e.status=v});
@@ -723,8 +1212,21 @@ function openEvent(e0,isNew,extra){
   var mvM=MOVE_RE.exec(e.notes||"");var notes=h("textarea",{rows:"2"});notes.value=(e.notes||"").replace(TAG_RE,"").replace(MOVE_RE,"");
   var priceL=h("div",{class:"price"});
   function curDur(){return +endS.value-(+startS.value)}
-  function upd(){priceL.textContent=priceStr(calcPrice(date.value||e.date,+startS.value,curDur(),gs.n,gs.pal),curDur(),gs.n)}
-  var grp=groupFields(gs,function(){gs.touched=true;upd()}),grpF=h("div",null,grp[0],grp[1],priceL);
+  var tagP=(function(){var q=/·\s*(\d+(?:[.,]\d+)?)\s*€/.exec(tagM?tagM[0]:"");return q?+q[1].replace(",","."):null})();
+  var priceI=h("input",{type:"text",inputmode:"decimal",placeholder:"€",autocomplete:"off",style:"flex:1;min-width:0"}),
+      autoB=h("button",{class:"btn sm",type:"button","aria-label":T("Automatic price"),title:T("Automatic price"),onclick:function(){gs.pv=null;upd()}},"↺ "+T("Automatic")),
+      priceF=field(T("Price (€)"),h("div",{class:"row",style:"gap:6px;align-items:center"},priceI,autoB));
+  var c0=calcPrice(e.date,e.start,e.dur,gs.n,gs.pal);gs.pv=tagP!=null&&(!c0||c0.total!==tagP)?tagP:null;
+  // al escribir no se vuelve a rellenar el campo; se recalcula al salir de él (vacío = automático)
+  priceI.oninput=function(){var t=priceI.value.trim().replace(",","."),v=parseFloat(t);gs.pv=t===""||isNaN(v)?null:Math.max(0,Math.round(v*100)/100);gs.touched=true;hint()};
+  priceI.onblur=function(){upd()};
+  function hint(){var c=calcPrice(date.value||e.date,+startS.value,curDur(),gs.n,gs.pal);
+    priceL.textContent=gs.pv!=null?(c?T("Automatic")+": "+c.total+" €":""):(c?(c.pal?c.base+" € + "+c.pal+" € "+T("rackets")+" = "+c.total+" €":""):priceStr(null,curDur(),gs.n));
+    priceL.hidden=!priceL.textContent}
+  function upd(){var c=calcPrice(date.value||e.date,+startS.value,curDur(),gs.n,gs.pal);
+    priceI.value=gs.pv!=null?""+gs.pv:(c?""+c.total:"");hint();autoB.hidden=gs.pv==null}
+  var grp=groupFields(gs,function(){gs.touched=true;upd()}),grpF=h("div",null,grp[0],grp[1],priceF,priceL);
+  var pay=payOf(e.notes),payF=field(T("Payment"),chips([["0",T("Not paid")]].concat(pay==="pagado"?[["pagado",T("Paid")]]:[]).concat(PAYS.map(function(p){return [p[0],T(p[1])]})),pay||"0",function(v){pay=v==="0"?"":v}));
   startS.addEventListener("change",upd);endS.addEventListener("change",upd);date.addEventListener("change",upd);
   var repS=h("select",null,[[0,T("Do not repeat")],[4,T("Weekly, 4 times")],[8,T("Weekly, 8 times")],[12,T("Weekly, 12 times")]].map(function(o){return h("option",{value:""+o[0],text:o[1]})}));
   var del=h("button",{class:"btn dng",type:"button",onclick:function(){
@@ -732,22 +1234,25 @@ function openEvent(e0,isNew,extra){
     closeSheet();toast(T("Deleted"));delEvent(e0).catch(function(){});
   }},T("Delete"));
   var save=h("button",{class:"btn pri grow",type:"button",onclick:function(){
-    var n=Object.assign({},e0,e,{label:label.value.trim(),date:date.value||e.date,start:+startS.value,dur:+endS.value-(+startS.value),court:e.place==="one"?court.value.trim():"",notes:notes.value.trim()});
+    var n=Object.assign({},e0,e,{label:label.value.trim(),date:date.value||e.date,start:+startS.value,dur:+endS.value-(+startS.value),court:e.place==="one"?court.value.trim():"",notes:notes.value.trim(),lug:(e.type==="clase"||e.type==="reserva")?lug.value.trim():""});
     if(n.dur<30){toast(T("End time must be after start time"));return}
-    if(n.type==="clase"&&gs.touched)n.notes=[priceTag(gs.n,gs.pal,calcPrice(n.date,n.start,n.dur,gs.n,gs.pal)),n.notes].filter(Boolean).join(" ");
+    if(n.type==="clase"&&!n.label){toast(T("Enter the student name"));label.focus();return}
+    if(save.disabled)return;save.disabled=true;
+    if(n.type==="clase"&&gs.touched)n.notes=[priceTag(gs.n,gs.pal,gs.pv!=null?{total:gs.pv}:calcPrice(n.date,n.start,n.dur,gs.n,gs.pal)),n.notes].filter(Boolean).join(" ");
     else if(tagM&&n.type==="clase")n.notes=[tagM[0].trim(),n.notes].filter(Boolean).join(" ");
+    if(n.type==="clase")n.notes=setPaid(n.notes,pay);
     if(n.status==="mover"){var from=mvM?mvM[1]:(!isNew&&(e0.date!==n.date||e0.start!==n.start||e0.dur!==n.dur||(e0.place||"")!==(n.place||""))?e0.date.slice(8)+"/"+e0.date.slice(5,7)+" "+tm(e0.start)+"–"+tm(e0.start+e0.dur)+(PNAME[e0.place]?" · "+PNAME[e0.place]:""):"");if(from)n.notes=[n.notes,"[desde "+from+"]"].filter(Boolean).join(" ")}
     if((n.type==="clase"||n.type==="pista")&&n.place!=="one")n.court="";
     if(["clase","reserva","pista"].indexOf(n.type)<0){n.place="";n.court="";n.status="confirmada"}
     if(n.type==="pista"){n.place="one";n.label="";if(n.status==="aceptada"||n.status==="mover")n.status="confirmada"}
     var reps=isNew?+repS.value:0;
     saveEvent(n,isNew?null:e0.id).catch(function(){});
-    if(reps>1){var list=[];for(var k=1;k<reps;k++){var c=Object.assign({},n,{date:ymd(addD(pd(n.date),7*k))});delete c.id;list.push(c)}saveMany(list).catch(function(){})}
+    if(reps>1){var list=[];for(var k=1;k<reps;k++){var c=Object.assign({},n,{date:ymd(addD(pd(n.date),7*k))});delete c.id;c.notes=setPaid(c.notes,false);list.push(c)}saveMany(list).catch(function(){})}
     closeSheet();toast(T("Saved"));
   }},T("Save"));
   sheet(isNew?T("New event"):T("Edit event"),h("div",null,
     field(T("Type"),typeBox),field(T("Name"),label),placeF,courtF,statusF,field(T("Date"),date),
-    h("div",{class:"row"},h("div",{class:"grow"},field(T("Start"),startS)),h("div",{class:"grow"},field(T("End"),endS))),grpF,
+    h("div",{class:"row"},h("div",{class:"grow"},field(T("Start"),startS)),h("div",{class:"grow"},field(T("End"),endS))),lugF,grpF,payF,
     isNew?field(T("Repeat"),repS):null,field(T("Notes"),notes),
     h("div",{class:"acts"},save,h("button",{class:"btn",type:"button",onclick:closeSheet},T("Cancel")),isNew?null:del),extra?h("div",{class:"acts"},extra):null),true);
   sync();
@@ -772,7 +1277,7 @@ function reload(){
   var p=S.owner?api("getOwnerData",S.pin):api("getData");
   return p.then(function(d){
     if(S.pw>0||(S.wv||0)!==v0){S.needR=true;if(!S.pw)setTimeout(reload,50);return} // llegó tarde: hubo un cambio mientras tanto
-    S.mailErr=d.mailErr||"";S.events=d.events||[];S.xdays=d.xdays||[];S.resv=d.resv||{};
+    S.mailErr=d.mailErr||"";if(S.owner){S.srv=d.pays!==undefined;S.lg=d.ledger!==undefined;S.ledger=d.ledger||[]}AM=null;S.pays=d.pays||[];S.accts=d.accts||[];S.events=d.events||[];S.xdays=d.xdays||[];S.resv=d.resv||{};
     if(!S.owner&&(myIds().length||myName()))api("myRequests",myIds(),myName()).then(function(it){setMine(it)}).catch(function(){});var m={};(d.reqs||[]).forEach(function(r){m[r.id]={name:r.name||"",items:[r]}});S.reqs=m;S.loaded=true;S.fail=false;render();
     var s2=document.querySelector(".scroller");if(s2)s2.scrollTop=top;
   }).catch(function(e){
@@ -786,7 +1291,7 @@ var PEND={}; // id temporal -> promesa con el id real (para no duplicar si se ed
 function saveEvent(e,id){
   var rid=id||e.id||"";
   if(/^tmp/.test(rid)&&PEND[rid])return PEND[rid].then(function(nid){return saveEvent(Object.assign({},e,{id:nid}),nid)});
-  var data={id:rid,date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||"",rq:e.rq||""};
+  var data={id:rid,date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||"",rq:e.rq||"",lug:e.lug||""};
   var loc=Object.assign({},data,{id:rid||"tmp"+uid()}),i=-1;
   // igual que el servidor: si la clase cae sobre una «pista sin clase», la ocupa ya en pantalla (nº de pista, confirmada) y la pista se recorta
   if(["clase","reserva","entreno"].indexOf(data.type)>=0&&data.status!=="cancelar"){
@@ -810,7 +1315,7 @@ function saveEvent(e,id){
 function saveMany(list){
   var tmp=list.map(function(e){return Object.assign({},e,{id:"tmp"+uid(),label:e.label||"",court:e.court||"",notes:e.notes||"",rq:""})});
   tmp.forEach(function(x){S.events.push(x)});render();
-  var pr=bg(api("ownerSaveMany",S.pin,list.map(function(e){return {date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||""}})));
+  var pr=bg(api("ownerSaveMany",S.pin,list.map(function(e){return {date:e.date,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:e.court||"",status:e.status||"confirmada",notes:e.notes||"",lug:e.lug||""}})));
   tmp.forEach(function(x,i){PEND[x.id]=pr.then(function(ids){var nid=(ids||[])[i];S.events.forEach(function(y){if(y.id===x.id)y.id=nid});return nid})});
   return pr.then(function(ids){return reload().then(function(){return ids||[]})});
 }
@@ -839,7 +1344,7 @@ function openCopy(){
         if(skipX.checked&&isX(d)&&e.type==="clase"&&e.place!=="xiri")return;
         var k=d+"|"+e.start+"|"+e.type+"|"+(e.label||"");if(have[k])return;have[k]=1;
         var cl=e.type==="clase";
-        out.push({date:d,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:cl?"":(e.court||""),status:cl?"aceptada":"confirmada",notes:(e.notes||"").replace(MOVE_RE,"")});
+        out.push({date:d,start:e.start,dur:e.dur,label:e.label||"",type:e.type,place:e.place||"",court:cl?"":(e.court||""),status:cl?"aceptada":"confirmada",notes:setPaid((e.notes||"").replace(MOVE_RE,""),false)});
       });
     }
     return out;
@@ -904,10 +1409,10 @@ function openMine(){
     if(!items.length)body.appendChild(h("div",{class:"sub",text:T("You have no requests.")}));
     items.forEach(function(it){var d=pd(it.date),s=STT[it.status]||[it.status,""];
       body.appendChild(h("div",{class:"item"},h("div",{class:"grow"},h("b",{text:DOW[(d.getDay()+6)%7]+" "+d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3)+" · "+tm(it.start)+"–"+tm(it.start+it.dur)}),
-        h("div",{class:"sub",text:dur(it.dur)+(it.place?" · "+PNAME[it.place]:"")}),h("span",{class:"st "+s[1],text:s[0]})),
+        h("div",{class:"sub",text:dur(it.dur)+(whereStr(it)?" · "+whereStr(it):"")}),h("span",{class:"st "+s[1],text:s[0]}),(it.status==="aceptada"||it.status==="confirmada")?h("div",null,mapLink(it.place)):null),
         it.status==="pendiente"?h("button",{class:"btn sm dng",onclick:function(ev){var b=ev.currentTarget,st=b.parentNode.querySelector(".st");b.remove();if(st){st.className="st";st.textContent=T("Cancelled")}
           setReqLocal(it.id,"cancelada");var sn=seenMap();sn[it.id]="cancelada";lsSet("agenda-seen",JSON.stringify(sn));(S.mineItems||[]).forEach(function(m){if(m.id===it.id)m.status="cancelada"});render();toast(T("Request cancelled"));bg(api("cancelRequest",it.id)).then(function(){return reload()}).catch(function(){})}},T("Cancel")):null))});
-    body.appendChild(h("div",{class:"acts"},h("button",{class:"btn grow",onclick:closeSheet},T("Close"))));
+    body.appendChild(h("div",{class:"acts"},S.accSrv?h("button",{class:"btn",onclick:openAccount},"👤 "+(acct()?T("My account"):T("Create my account"))):null,h("button",{class:"btn grow",onclick:closeSheet},T("Close"))));
   }).catch(function(e){body.textContent=errMsg(e)});
 }
 function askPin(){
@@ -925,7 +1430,8 @@ function init(){
   S.view="week";
   S.z=1;
   S.pin=window.PIN_URL||lsGet("agenda-pin","");S.owner=!!S.pin;if(window.PIN_URL)lsSet("agenda-pin",window.PIN_URL);
-  render();reload().then(function(){syncNow(false)});
+  try{var qm=/[?&]c=([A-Za-z0-9]+)/.exec(location.search);if(qm&&!S.owner){lsSet("agenda-acct",JSON.stringify({code:qm[1],name:"",ok:false}));S.wantAcct=true;history.replaceState(null,"",location.pathname)}}catch(e){}
+  render();reload().then(function(){syncNow(false);probeAcct()});
   var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(render,150)});
   if(window.WANT_OWNER&&!S.owner)setTimeout(askPin,400);
   function idle(){return !document.hidden&&!document.getElementById("layer").firstChild}
