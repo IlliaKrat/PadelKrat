@@ -1203,7 +1203,8 @@ function openEvent(e0,isNew,extra){
   var court=h("input",{type:"text",inputmode:"numeric",value:e.court||"",placeholder:T("Court no.")});
   var courtF=field(T("Court (One Pádel)"),court);
   var placeBox,statusBox;
-  function sync(){courtF.hidden=!(e.place==="one"&&(e.type==="clase"||e.type==="reserva"||e.type==="pista"));placeF.hidden=!(e.type==="clase"||e.type==="reserva"||e.type==="pista");lugF.hidden=!(e.type==="clase"||e.type==="reserva");statusF.hidden=!(e.type==="clase"||e.type==="pista");grpF.hidden=e.type!=="clase";payF.hidden=e.type!=="clase";upd()}
+  var mapBox=h("div");
+  function sync(){mapBox.textContent="";var ml=(e.type==="clase"||e.type==="reserva"||e.type==="pista")?mapLink(e.place):null;if(ml)mapBox.appendChild(ml);courtF.hidden=!(e.place==="one"&&(e.type==="clase"||e.type==="reserva"||e.type==="pista"));placeF.hidden=!(e.type==="clase"||e.type==="reserva"||e.type==="pista");lugF.hidden=!(e.type==="clase"||e.type==="reserva");statusF.hidden=!(e.type==="clase"||e.type==="pista");grpF.hidden=e.type!=="clase";payF.hidden=e.type!=="clase";upd()}
   var typeBox=chips(TYPES,e.type,function(v){e.type=v;sync()});
   placeBox=chips(PLACES,e.place||"",function(v){e.place=v;sync()});
   statusBox=chips([["aceptada",T("Time accepted")],["confirmada",T("Confirmed (court booked)")],["mover",T("Move court")],["cancelar",T("Cancel court")]],e.status==="aceptada"||e.status==="cancelar"||e.status==="mover"?e.status:"confirmada",function(v){e.status=v});
@@ -1251,7 +1252,7 @@ function openEvent(e0,isNew,extra){
     closeSheet();toast(T("Saved"));
   }},T("Save"));
   sheet(isNew?T("New event"):T("Edit event"),h("div",null,
-    field(T("Type"),typeBox),field(T("Name"),label),placeF,courtF,statusF,field(T("Date"),date),
+    field(T("Type"),typeBox),field(T("Name"),label),placeF,mapBox,courtF,statusF,field(T("Date"),date),
     h("div",{class:"row"},h("div",{class:"grow"},field(T("Start"),startS)),h("div",{class:"grow"},field(T("End"),endS))),lugF,grpF,payF,
     isNew?field(T("Repeat"),repS):null,field(T("Notes"),notes),
     h("div",{class:"acts"},save,h("button",{class:"btn",type:"button",onclick:closeSheet},T("Cancel")),isNew?null:del),extra?h("div",{class:"acts"},extra):null),true);
