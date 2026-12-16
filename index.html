@@ -696,7 +696,7 @@ function openStudentMenu(){
     it("🌐",T("Language")+" ("+LANG.toUpperCase()+")",openLang),
     it(dark?"☀":"🌙",T("Dark mode"),function(){PK_THEME.toggle();closeSheet();render()}),
     h("div",{class:"acts"},h("button",{class:"btn grow",type:"button",onclick:closeSheet},T("Close")))))}
-var CONTACT={phone:"+34653570857",tg:""}; // tg: nombre de usuario de Telegram (sin @); si está vacío se usa el número
+var CONTACT={phone:"+34653570857",tg:"Illia_Krat"}; // tg: nombre de usuario de Telegram (sin @); si está vacío se usa el número
 function openContact(){
   var ph=CONTACT.phone,digits=ph.replace(/\D/g,"");
   function row(icon,label,href){return h("a",{class:"btn",href:href,target:"_blank",rel:"noopener",style:"display:flex;width:100%;align-items:center;gap:10px;margin:5px 0;padding:13px 14px;min-height:48px;text-decoration:none;box-sizing:border-box"},h("span",{style:"width:22px;text-align:center",text:icon}),h("span",{text:label}))}
