@@ -9,9 +9,10 @@ apply(get());try{matchMedia("(prefers-color-scheme: light)").addEventListener("c
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-#splash{position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .25s}
+#splash{position:fixed;inset:0;z-index:99999;background:var(--bg);background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .25s}
 #splash.out{opacity:0;pointer-events:none}
 #splash .sp-ring{width:64px;height:64px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--accent);animation:spSpin .9s linear infinite}
+#splash .sp-msg{font:500 15px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--muted);min-height:20px;text-align:center;padding:0 24px}
 #splash .sp-name{font:700 22px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);letter-spacing:.3px}
 @keyframes spSpin{to{transform:rotate(360deg)}}
 
@@ -354,7 +355,7 @@ select option{color:#0a3350;background:#fff}
 
 <script>var API_URL="https://script.google.com/macros/s/AKfycbw6Y7yBjny6MNeNL-7rLCU7DMM7jBmnk81mnk0HODdXGMR9uObNiHW4cd1sFvZWEnWo5A/exec";var WANT_OWNER=/[?&]entrenador/.test(location.search);var PIN_URL="";</script>
 <div class="bar" id="bar"></div>
-<div id="splash"><div class="sp-ring"></div><div class="sp-name">PadelKrat</div></div>
+<div id="splash"><div class="sp-ring"></div><div class="sp-name">PadelKrat</div><div class="sp-msg" id="spmsg"></div></div>
 <div id="note"></div>
 <main id="main"></main>
 <div id="layer"></div>
@@ -929,7 +930,8 @@ function boxText(x,ht){
 
 /* ---------- render ---------- */
 function render(){AM=null;renderBar();renderNote();
-  if(S.loaded||S.local){var sp=document.getElementById("splash");if(sp){sp.classList.add("out");setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},350)}}
+  var spm=document.getElementById("spmsg");if(spm)spm.textContent=(S.fail&&!S.ok)?T("Could not refresh. Retrying…"):"";
+  if(S.ok||S.local){var sp=document.getElementById("splash");if(sp){sp.classList.add("out");setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},350)}}
   var m=document.getElementById("main");m.textContent="";
   m.appendChild(renderGrid());
   renderFab();renderFoot();
@@ -938,7 +940,7 @@ function renderNote(){
   var n=document.getElementById("note");n.textContent="";
   if(S.local)n.appendChild(h("div",{class:"notice",text:T("No database: changes made here are not saved when you close.")}));
   else if(!S.loaded)n.appendChild(h("div",{class:"notice",text:T("Loading schedule…")}));
-  else if(S.fail)n.appendChild(h("div",{class:"notice",text:T("Could not refresh. Retrying…")}));
+  else if(S.fail&&S.ok)n.appendChild(h("div",{class:"notice",text:T("Could not refresh. Retrying…")}));
   if(S.owner&&S.mailErr)n.appendChild(h("div",{class:"notice",text:T("Email notifications failing: ")+S.mailErr}));
 }
 function periodLabel(){
@@ -1419,11 +1421,11 @@ function reload(){
   return p.then(function(d){
     if(S.pw>0||(S.wv||0)!==v0){S.needR=true;if(!S.pw)setTimeout(reload,50);return} // llegó tarde: hubo un cambio mientras tanto
     S.mailErr=d.mailErr||"";if(S.owner){S.srv=d.pays!==undefined;S.lg=d.ledger!==undefined;S.ledger=d.ledger||[]}AM=null;S.pays=d.pays||[];S.accts=d.accts||[];S.events=d.events||[];S.xdays=d.xdays||[];S.resv=d.resv||{};
-    if(!S.owner&&(myIds().length||myName()))api("myRequests",myIds(),myName()).then(function(it){setMine(it)}).catch(function(){});var m={};(d.reqs||[]).forEach(function(r){m[r.id]={name:r.name||"",items:[r]}});S.reqs=m;S.loaded=true;S.fail=false;render();
+    if(!S.owner&&(myIds().length||myName()))api("myRequests",myIds(),myName()).then(function(it){setMine(it)}).catch(function(){});var m={};(d.reqs||[]).forEach(function(r){m[r.id]={name:r.name||"",items:[r]}});S.reqs=m;S.ok=true;S.loaded=true;S.fail=false;render();
     var s2=document.querySelector(".scroller");if(s2)s2.scrollTop=top;
   }).catch(function(e){
     if(S.owner&&/PIN/.test(errMsg(e))){S.owner=false;S.pin="";lsSet("agenda-pin","");toast(T("Wrong PIN"));return reload()}
-    S.loaded=true;S.fail=true;render();
+    S.loaded=true;S.fail=true;render();if(!S.ok)setTimeout(reload,4000);
   });
 }
 function bgDone(){S.pw--;if(S.pw<=0){S.pw=0;if(S.needR){S.needR=false;setTimeout(reload,50)}}}
