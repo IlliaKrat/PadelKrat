@@ -9,6 +9,12 @@ apply(get());try{matchMedia("(prefers-color-scheme: light)").addEventListener("c
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
+#splash{position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .25s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-ring{width:64px;height:64px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--accent);animation:spSpin .9s linear infinite}
+#splash .sp-name{font:700 22px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);letter-spacing:.3px}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+
 :root{
   --bg:#f3f6fa;--surface:#fff;--ink:#0f1b2d;--muted:#5d6b80;--line:#dde4ee;--line2:#eef2f7;
   --accent:#0a6f94;--accent-ink:#fff;--danger:#b42318;
@@ -348,6 +354,7 @@ select option{color:#0a3350;background:#fff}
 
 <script>var API_URL="https://script.google.com/macros/s/AKfycbw6Y7yBjny6MNeNL-7rLCU7DMM7jBmnk81mnk0HODdXGMR9uObNiHW4cd1sFvZWEnWo5A/exec";var WANT_OWNER=/[?&]entrenador/.test(location.search);var PIN_URL="";</script>
 <div class="bar" id="bar"></div>
+<div id="splash"><div class="sp-ring"></div><div class="sp-name">PadelKrat</div></div>
 <div id="note"></div>
 <main id="main"></main>
 <div id="layer"></div>
@@ -922,6 +929,7 @@ function boxText(x,ht){
 
 /* ---------- render ---------- */
 function render(){AM=null;renderBar();renderNote();
+  if(S.loaded||S.local){var sp=document.getElementById("splash");if(sp){sp.classList.add("out");setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},350)}}
   var m=document.getElementById("main");m.textContent="";
   m.appendChild(renderGrid());
   renderFab();renderFoot();
