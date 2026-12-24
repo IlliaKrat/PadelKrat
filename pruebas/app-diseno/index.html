@@ -939,7 +939,6 @@ function render(){AM=null;renderBar();renderNote();
 function renderNote(){
   var n=document.getElementById("note");n.textContent="";
   if(S.local)n.appendChild(h("div",{class:"notice",text:T("No database: changes made here are not saved when you close.")}));
-  else if(!S.loaded)n.appendChild(h("div",{class:"notice",text:T("Loading schedule…")}));
   else if(S.fail&&S.ok)n.appendChild(h("div",{class:"notice",text:T("Could not refresh. Retrying…")}));
   if(S.owner&&S.mailErr)n.appendChild(h("div",{class:"notice",text:T("Email notifications failing: ")+S.mailErr}));
 }
